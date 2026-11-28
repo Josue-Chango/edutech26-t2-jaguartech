@@ -16,8 +16,8 @@ Calero, Alejandro Obando y Josue Chango · Categoría: Open
 asistencia, horario) y lo hace más ÚTIL (interpreta tendencias y avisa a
 tiempo, en lugar de esperar el boletín), ABIERTO (esquema JSON público que
 funciona sobre cualquier export CSV de Runachay o cualquier LMS) y
-CONFIABLE (cálculo determinista en cada flujo; si algo falla, el panel
-sigue mostrando el último estado guardado).
+CONFIABLE (cálculo determinista en cada flujo — la IA solo redacta, nunca
+calcula).
 
 ## El problema
 
@@ -49,5 +49,32 @@ tiene dos hijos en el colegio y hoy solo ve un PDF al final del quimestre.
 Sebastián, 8vo EGB (EST-008, discapacidad visual): buen estudiante, pero la
 mayoría de portales escolares no se navegan con lector de pantalla. El panel
 de Ñan funciona solo con teclado.
+
+## Evidencia de campo
+
+[COMPLETAR: UNA cita textual de la entrevista, con código y fecha — p. ej.
+"ENT-01, estudiante de BGU, 28/11/2026: «me enteré cuando llegó el boletín,
+ya no había qué hacer»". No usar nombres reales de menores: solo el código.]
+
+## Arquitectura — n8n como backend
+
+**n8n es el backend de Ñan.** El panel del estudiante consume únicamente
+webhooks de n8n: toda la lógica (señales del radar, niveles del refuerzo,
+monedas, tienda y duelos) se computa en nodos Code de n8n — nada de la
+lógica vive en el frontend.
+
+- **Datos**: dataset oficial sintético en `data/*.csv` (240 estudiantes,
+  10.080 notas), cargado desde los CSV.
+- **n8n (backend)**: webhooks + nodos Code — API del panel · Radar semanal
+  · Refuerzo con monedas Ñan, tienda del avatar y duelos VS.
+- **Panel del estudiante**: página web que consume esos webhooks —
+  expediente claro + avatar Ñan.
+
+Diagrama: docs/arquitectura.png
+
+**Más adelante** (roadmap): base de datos dedicada en producción,
+deployment del panel, aviso al representante y credencial verificable.
+
+## Licencia
 
 MIT
