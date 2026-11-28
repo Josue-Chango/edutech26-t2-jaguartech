@@ -82,6 +82,16 @@ export function registrarRutasInternas(app: FastifyInstance, ctx: Contexto) {
 
     interno.get('/scan/plantillas', async () => ({ plantillas: await analisis.catalogoParaIA(ctx) }));
 
+    // Qué modelos ofrece OpenCode con la clave del servidor (para elegirlos sin tener que ver la clave).
+    interno.get('/ia/modelos', async () => {
+      const clave = ctx.config.opencode.clave;
+      if (!clave) throw noEncontrado('La clave de OpenCode');
+      const base = (ctx.config.opencode.url ?? 'https://opencode.ai/inference/go/v1/chat/completions').replace(/\/chat\/completions$/, '');
+      const r = await fetch(`${base}/models`, { headers: { authorization: `Bearer ${clave}`, 'user-agent': 'winay-scan-ai/1.0' } });
+      const datos = (await r.json().catch(() => null)) as { data?: unknown[] } | null;
+      return { estado: r.status, en_uso: { vision: ctx.analizador?.nombre ?? null }, modelos: datos?.data ?? datos };
+    });
+
     interno.put<Id>('/scan/materiales/:id/extraccion', async (peticion) => {
       const cuerpo = (peticion.body ?? {}) as { contenido?: any; propuesta?: any };
       if (!cuerpo.contenido || typeof cuerpo.contenido !== 'object') throw datosInvalidos('Falta el contenido estructurado.');

@@ -79,7 +79,20 @@ async function aResumen(ctx: Contexto, bd: Consultas, f: Fila): Promise<JuegoRes
   };
 }
 
+/** Minutos tras los que una generación se da por perdida (en la nube, la función se corta a los 5). */
+const MINUTOS_MAXIMOS_GENERANDO = 7;
+
+/** Las generaciones que se cortaron sin terminar pasan a fallidas, para que el docente pueda reintentar. */
+async function cerrarGeneracionesPerdidas(bd: Consultas, docenteId: string): Promise<void> {
+  await bd.query(
+    `update winay_scan.juegos set estado = 'generacion_fallida', mensaje_estado = 'La IA tardó demasiado y no terminó. Genera de nuevo; si vuelve a pasar, prueba con menos niveles o desafíos.', actualizado_en = now()
+      where docente_id = $1 and estado = 'generando' and actualizado_en < now() - interval '${MINUTOS_MAXIMOS_GENERANDO} minutes'`,
+    [docenteId],
+  );
+}
+
 async function filaJuego(bd: Consultas, docenteId: string, id: string): Promise<Fila> {
+  await cerrarGeneracionesPerdidas(bd, docenteId);
   const [f] = await bd.query("select * from winay_scan.juegos where id = $1 and docente_id = $2 and estado <> 'archivado'", [id, docenteId]);
   if (!f) throw noEncontrado('El juego');
   return f;
@@ -91,6 +104,7 @@ async function documentoDe(bd: Consultas, extraccionId: string): Promise<any> {
 }
 
 export async function listar(ctx: Contexto, docenteId: string, materialId: string | null): Promise<JuegoResumen[]> {
+  await cerrarGeneracionesPerdidas(ctx.bd, docenteId);
   const filas = await ctx.bd.query(
     "select * from winay_scan.juegos where docente_id = $1 and estado <> 'archivado' and ($2::uuid is null or material_id = $2) order by creado_en desc",
     [docenteId, materialId],

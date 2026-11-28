@@ -11,6 +11,8 @@ import { ErrorIA, type Analizador, type EstructuraIA, type PaginaLeida, type Pro
 export interface ServicioCompatible {
   nombre: 'opencode';
   url: string;
+  /** Esfuerzo de razonamiento que se pide al modelo (parámetro reasoning_effort), si el servicio lo admite. */
+  razonamiento?: string;
   /** Cabeceras propias del servicio, además de la clave. */
   cabeceras?: Record<string, string>;
   /**
@@ -64,12 +66,16 @@ export async function pedirJson<T>(servicio: ServicioCompatible, clave: string, 
   // Si el modo JSON falla (el servicio rechaza la respuesta o llega texto alrededor), se pide texto libre y se extrae
   // el objeto JSON (algunos servicios rechazan con 400 las respuestas largas que el modelo no logra cerrar).
   let modoJson = true;
+  // Si la respuesta se corta por el límite de salida, se reintenta una vez con el doble de margen.
+  let limiteSalida = p.max_tokens;
+  let ampliada = false;
+  const inicio = Date.now();
   // Los modelos gpt-oss razonan antes de responder y ese texto gasta el límite de salida: con poco razonamiento
   // queda sitio para el JSON. Es un parámetro propio de esos modelos.
-  const razonamiento = p.modelo.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {};
+  const razonamiento = servicio.razonamiento ? { reasoning_effort: servicio.razonamiento } : p.modelo.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {};
   const cuerpoDe = () => JSON.stringify({
     model: p.modelo,
-    max_completion_tokens: p.max_tokens,
+    max_completion_tokens: limiteSalida,
     temperature: 0.2,
     ...razonamiento,
     ...(modoJson ? { response_format: { type: 'json_object' } } : {}),
@@ -129,7 +135,18 @@ export async function pedirJson<T>(servicio: ServicioCompatible, clave: string, 
     }
 
     const eleccion = datos?.choices?.[0];
-    if (eleccion?.finish_reason === 'length') throw new FalloServicio('cortada', 'La respuesta alcanzó el límite de salida.');
+    // Cuánto tardó y cuánto escribió cada llamada, para el registro del servidor (sin contenido).
+    const razonamiento = datos?.usage?.completion_tokens_details?.reasoning_tokens;
+    console.info(`[winay] ${servicio.nombre} (${p.modelo}): ${Math.round((Date.now() - inicio) / 1000)} s · entrada ${datos?.usage?.prompt_tokens ?? '?'} · salida ${datos?.usage?.completion_tokens ?? '?'}${razonamiento ? ` (razonamiento ${razonamiento})` : ''} · límite ${limiteSalida} · fin ${eleccion?.finish_reason ?? '?'}`);
+    if (eleccion?.finish_reason === 'length') {
+      if (!ampliada) {
+        ampliada = true;
+        limiteSalida = Math.min(limiteSalida * 2, 32_000);
+        intento--;
+        continue;
+      }
+      throw new FalloServicio('cortada', 'La respuesta alcanzó el límite de salida.');
+    }
     try {
       const texto = String(eleccion?.message?.content ?? '');
       const json = (servicio.tolerante || !modoJson ? extraerJson(texto) : JSON.parse(texto)) as T;

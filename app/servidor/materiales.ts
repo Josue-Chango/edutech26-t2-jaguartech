@@ -132,6 +132,12 @@ async function filaMaterial(bd: Consultas, docenteId: string, id: string): Promi
 }
 
 export async function obtener(ctx: Contexto, docenteId: string, id: string): Promise<MaterialDetalle> {
+  // Una lectura que se cortó sin terminar (en la nube, por el tiempo máximo de la función) pasa a error, para reintentar.
+  await ctx.bd.query(
+    `update winay_scan.materiales set estado = 'error_analisis', mensaje_estado = 'La lectura tardó demasiado y no terminó. Vuelve a analizar el material.'
+      where id = $1 and docente_id = $2 and estado = 'analizando' and actualizado_en < now() - interval '7 minutes'`,
+    [id, docenteId],
+  );
   const f = await filaMaterial(ctx.bd, docenteId, id);
   const archivos = await ctx.bd.query('select * from winay_scan.material_archivos where material_id = $1 order by pagina', [id]);
   return {

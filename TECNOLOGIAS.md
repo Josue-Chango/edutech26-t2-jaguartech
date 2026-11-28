@@ -62,7 +62,7 @@ La IA hace tres tareas: **leer** una página del cuaderno, **organizar** el cont
 | Proveedor | Modelo | Dónde está el código |
 | --- | --- | --- |
 | **Anthropic (Claude)** | `claude-opus-5-5`, con salida en JSON según un esquema | `app/servidor/ia/claude.ts` y `app/servidor/juegos/claude.ts`. Usa el SDK oficial `@anthropic-ai/sdk`. |
-| **OpenCode Go** (modelos GLM) | `glm-5.3` para texto; `glm-5.3-flash` para leer imágenes | `app/servidor/ia/opencode.ts`. Usa el mismo cliente común. Es el proveedor en uso; falta probarlo con una clave real. |
+| **OpenCode Go** | `deepseek-v4.1-flash` para leer imágenes y generar (se puede cambiar; ver `app/servidor/ia/opencode.ts`) | `app/servidor/ia/opencode.ts`. Usa el mismo cliente común. Es el proveedor en uso; falta probarlo con una clave real. |
 | **Modo de demostración** | Ninguno: un cuaderno de ejemplo y juegos armados con reglas | `app/servidor/ia/simulada.ts` y `app/servidor/juegos/reglas.ts`. |
 
 Reglas que el código hace cumplir con la IA:

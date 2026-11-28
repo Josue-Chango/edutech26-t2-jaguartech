@@ -19,7 +19,7 @@ Este documento separa dos cosas: la IA que se usó para **construir** Wiñay y l
 Wiñay puede usar uno de dos proveedores de IA, con las mismas instrucciones y las mismas reglas:
 
 - **Claude** (modelo `claude-opus-5-5`, API de Anthropic).
-- **Modelos GLM por OpenCode Go**: `glm-5.3-flash` para leer las imágenes y `glm-5.3` para el resto. Está programado, pero aún no se ha ejecutado con una clave real.
+- **OpenCode Go** con `deepseek-v4.1-flash` (lee imágenes y genera; razonamiento bajo para responder rápido). Está programado, pero aún no se ha ejecutado con una clave real.
 
 Con cualquiera de los dos, la IA hace tres tareas:
 
