@@ -1,9 +1,11 @@
 // Arranca n8n en este equipo con el workflow WF16 (avisos y recordatorios) importado y activo.
-// Uso:  node n8n/arrancar-local.mjs
+// Uso:  node n8n/arrancar-local.mjs                                  (para el servidor de este equipo)
+//       node n8n/arrancar-local.mjs --sitio=https://winay-demo.netlify.app   (para el sitio publicado)
 // Lee los secretos de ../.env (los mismos que usa el servidor de Wiñay) y guarda los datos de n8n en n8n/.datos-local/.
 // Busca n8n en N8N_BIN, en ../../n8n-local/ o, si no, usa "npx n8n".
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +19,19 @@ for (const variable of ['WINAY_TOKEN_INTERNO', 'WINAY_TOKEN_N8N']) {
     console.error(`Falta ${variable} en ${archivoEnv}. Copia .env.example como .env y rellénalo.`);
     process.exit(1);
   }
+}
+
+// Con --sitio=https://… n8n trabaja para el sitio publicado en vez de para el servidor de este equipo:
+// le pide a ese sitio qué avisos repartir y los guarda allí. El secreto se deriva del archivo de cuentas iniciales.
+const sitio = process.argv.find((a) => a.startsWith('--sitio='))?.slice('--sitio='.length).replace(/\/+$/, '');
+if (sitio) {
+  const cuentas = path.join(raiz, 'app', 'netlify', '.cuentas-iniciales.json');
+  if (!existsSync(cuentas)) {
+    console.error(`Falta ${cuentas} (lo crea "node netlify/crear-cuentas.ts").`);
+    process.exit(1);
+  }
+  process.env.WINAY_API_URL = sitio;
+  process.env.WINAY_TOKEN_INTERNO = createHash('sha256').update(`winay-interno:${readFileSync(cuentas, 'utf8')}`).digest('hex');
 }
 
 const datos = path.join(aqui, '.datos-local');

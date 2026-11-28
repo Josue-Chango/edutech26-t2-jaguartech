@@ -50,6 +50,22 @@ La primera vez descarga n8n y tarda varios minutos. Sus datos quedan en `n8n/.da
 
 Para no esperar al reloj en una demostración, se puede lanzar cada reparto a mano, con el secreto en la cabecera `x-winay-token`: un `POST` a `http://localhost:5678/webhook/winay/avisos` con cuerpo `{"que":"tareas_por_vencer"}`, `{"que":"resumen_semanal"}`, `{"que":"ayuda_sin_atender"}` o `{"que":"ayuda_nueva"}`.
 
+## n8n para el sitio publicado
+
+El mismo n8n puede trabajar para el sitio en línea (https://winay-demo.netlify.app) en vez de para el servidor de este equipo:
+
+```powershell
+node n8n/arrancar-local.mjs --sitio=https://winay-demo.netlify.app
+```
+
+n8n le pregunta al sitio qué avisos repartir y los guarda allí; quien entra al sitio los ve en su campana. Comprobado: aviso de ayuda a la psicóloga, recordatorio de tarea al estudiante y resumen semanal al docente.
+
+Lo que hay que saber:
+
+- n8n sigue corriendo en este equipo: los avisos llegan mientras esté encendido. Para tenerlo siempre activo hace falta un n8n alojado (n8n Cloud o un servidor propio).
+- El sitio no puede llamar a un n8n que está en un equipo particular, así que el aviso de ayuda no sale al instante: lo recoge la pasada de cada hora.
+- El secreto entre n8n y el sitio se deriva del archivo `app/netlify/.cuentas-iniciales.json` (no se sube al repositorio); no hay que configurarlo en ningún lado.
+
 ## Otro canal (correo, WhatsApp, Telegram)
 
 El último nodo de WF16, "Otro canal: correo", está desactivado porque necesita una cuenta del colegio. Para usarlo, actívalo en n8n, ponle la credencial y define `WINAY_CORREO_REMITENTE` y `WINAY_CORREO_AVISOS`. El texto no incluye datos de estudiantes a propósito.

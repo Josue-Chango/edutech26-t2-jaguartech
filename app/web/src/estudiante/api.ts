@@ -1,5 +1,6 @@
 // Llamadas del estudiante al servidor: la sesión (/api/sesion) y su aula (/api/aula),
 // tipadas con compartido/api-juegos.ts, api-estudiante.ts, api-bienestar.ts y api-escuela.ts.
+import { nombreTrasReducir, reducirImagen } from '../reducir.ts';
 import type {
   IntentoEnviado,
   JuegoEnAula,
@@ -204,10 +205,14 @@ export async function listarTareas(estudianteId: string): Promise<TareaEstudiant
  * Entrega o reemplaza la entrega: texto (opcional) y hasta LIMITES_ENTREGA.max_archivos imágenes JPG o PNG.
  * 409 estado_no_permite si el docente ya la revisó.
  */
-export function entregarTarea(estudianteId: string, tareaId: string, texto: string, archivos: File[]): Promise<TareaEstudiante> {
+export async function entregarTarea(estudianteId: string, tareaId: string, texto: string, archivos: File[]): Promise<TareaEstudiante> {
   const formulario = new FormData();
   if (texto) formulario.append('texto', texto);
-  for (const archivo of archivos) formulario.append('archivo', archivo, archivo.name);
+  // Hasta cinco fotos en una sola petición: cada una se reduce para que entre todas quepan.
+  for (const archivo of archivos) {
+    const contenido = await reducirImagen(archivo, 700_000);
+    formulario.append('archivo', contenido, nombreTrasReducir(archivo.name, archivo, contenido));
+  }
   return llamar<TareaEstudiante>(`${BASE}/estudiantes/${seg(estudianteId)}/tareas/${seg(tareaId)}/entrega`, { metodo: 'PUT', cuerpo: formulario });
 }
 

@@ -307,3 +307,41 @@ export async function sembrarCuentasDemo(ctx: Contexto): Promise<string | null> 
   writeFileSync(ruta, lineas.join('\n'), { encoding: 'utf8', flag: 'a' });
   return ruta;
 }
+
+/** Una cuenta que se deja creada al arrancar. La clave llega ya como huella: nunca en claro. */
+export interface CuentaInicial {
+  rol: 'docente' | 'psicologo' | 'estudiante';
+  correo?: string;
+  nombre?: string;
+  huella: string;
+}
+
+/**
+ * Crea (o actualiza) las primeras cuentas de una instalación, a partir de WINAY_CUENTAS_INICIALES.
+ * El docente y el psicólogo son los usuarios iniciales; el estudiante se busca por su nombre en el curso inicial.
+ */
+export async function fijarCuentasIniciales(ctx: Contexto, json: string | undefined): Promise<number> {
+  let cuentas: CuentaInicial[];
+  try {
+    cuentas = JSON.parse(json ?? '[]') as CuentaInicial[];
+  } catch {
+    return 0;
+  }
+  let hechas = 0;
+  for (const c of Array.isArray(cuentas) ? cuentas : []) {
+    if (typeof c?.huella !== 'string' || !c.huella.startsWith('scrypt$')) continue;
+    let usuarioId: string | undefined = c.rol === 'docente' ? DOCENTE_DEMO : c.rol === 'psicologo' ? PSICOLOGO_DEMO : undefined;
+    if (c.rol === 'estudiante') {
+      [{ id: usuarioId } = { id: undefined }] = await ctx.bd.query("select id from winay_core.usuarios where rol = 'estudiante' and nombre = $1 order by id limit 1", [c.nombre ?? '']);
+    }
+    if (!usuarioId) continue;
+    await ctx.bd.query(
+      `insert into winay_core.cuentas (usuario_id, correo, clave_hash) values ($1, $2, $3)
+       on conflict (usuario_id) do update set correo = excluded.correo, clave_hash = excluded.clave_hash, actualizada_en = now()
+       where winay_core.cuentas.clave_hash is distinct from excluded.clave_hash`,
+      [usuarioId, c.rol === 'estudiante' ? null : (c.correo ?? '').trim().toLowerCase(), c.huella],
+    );
+    hechas += 1;
+  }
+  return hechas;
+}

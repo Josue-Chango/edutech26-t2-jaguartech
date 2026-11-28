@@ -70,6 +70,24 @@ La base de datos es PostgreSQL. En desarrollo corre embebida (PGlite) y ejecuta 
 | `WINAY_TOKEN_INTERNO` | Secreto para las rutas `/internal` que usa n8n. Sin él, esas rutas no existen |
 | `WINAY_N8N_URL`, `WINAY_TOKEN_N8N` | Si se definen, n8n reparte los avisos y recordatorios (WF16) y, con la IA real, dirige el análisis (WF15). Ver [../n8n/README.md](../n8n/README.md) |
 
+## Publicada en Netlify
+
+La aplicación completa está en https://winay-demo.netlify.app. Allí el mismo servidor corre como funciones:
+
+| Pieza | En tu equipo | En Netlify |
+| --- | --- | --- |
+| Servidor | Node (`npm run servidor`) | Función `api` (`netlify/fuente/api.mts`), que pasa cada petición al mismo servidor |
+| Base de datos | PostgreSQL embebido | Netlify Database (PostgreSQL), por `servidor/bd-nube.ts` |
+| Fotos | Carpeta `datos/archivos` | Netlify Blobs |
+| Lectura y generación con IA | En segundo plano, en el mismo proceso | Función de segundo plano `trabajo-background` (hasta 15 minutos) |
+| Avisos con n8n | Sí | Sí, con n8n corriendo aparte y apuntando al sitio (`node n8n/arrancar-local.mjs --sitio=…`); ver [../n8n/README.md](../n8n/README.md) |
+
+Para publicar de nuevo: `npx netlify-cli deploy --prod` dentro de `app/`. El comando `npm run construir:netlify` prepara los recursos, empaqueta las funciones y compila la interfaz.
+
+Variables en Netlify (Project configuration → Environment variables): `GROQ_API_KEY` (la clave de la IA; sin ella el botón "Analizar" queda desactivado), `WINAY_IA=groq`, y `WINAY_CUENTAS_INICIALES`, que lleva las huellas de las primeras cuentas (las genera `node netlify/crear-cuentas.ts`, que deja las claves en `CUENTAS-NETLIFY.md`, fuera del repositorio).
+
+En `/demo.html` sigue la demostración sin cuenta, con datos inventados.
+
 ## Lo que aún es provisional
 
 - **No hay registro ni administración de cuentas.** Hay inicio de sesión (`servidor/cuentas.ts`), pero las únicas cuentas son las de demostración; falta crear cuentas reales, recuperar contraseñas y cerrar sesiones por inactividad.

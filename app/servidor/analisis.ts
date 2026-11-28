@@ -521,6 +521,14 @@ export async function lanzarAnalisis(ctx: Contexto, materialId: string, docenteI
   }
   if (!ctx.analizador) throw new ErrorApi(409, 'ia_sin_configurar', 'La IA no está configurada en el servidor. Pide a quien lo administra que añada la clave.');
   await iniciarAnalisis(ctx, materialId);
+  if (ctx.lanzador) {
+    try {
+      await ctx.lanzador({ tipo: 'analisis', id: materialId });
+    } catch (error) {
+      await marcarError(ctx, materialId, 'No se pudo iniciar el análisis. Inténtalo de nuevo en unos minutos.', `lanzador: ${String(error)}`.slice(0, 300));
+    }
+    return;
+  }
   const tarea = ejecutarTramoA(ctx, materialId).finally(() => ctx.tareas.delete(tarea));
   ctx.tareas.add(tarea);
 }

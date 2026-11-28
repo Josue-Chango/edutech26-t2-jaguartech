@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { PLANTILLAS_DISPONIBLES } from '../compartido/juego.ts';
+import type { Motor } from './bd-nube.ts';
 
 // La base de datos es PostgreSQL. En desarrollo corre embebida (PGlite) y ejecuta el mismo
 // modelo-datos.sql que usará el servidor PostgreSQL de producción.
@@ -38,60 +39,94 @@ export interface Catalogo {
   plantillas: PlantillaCatalogo[];
 }
 
-export async function abrirBD(opciones: { dir: string | null; rutaSql: string; dirMigraciones: string; catalogo: Catalogo }): Promise<BD> {
+/** De dónde salen el modelo de datos y las migraciones: de archivos (lo normal) o ya leídos en memoria (funciones en la nube). */
+export interface FuenteSql {
+  modelo: string;
+  /** nombre del archivo -> su contenido */
+  migraciones: Record<string, string>;
+}
+
+function leerFuente(rutaSql: string, dirMigraciones: string): FuenteSql {
+  const nombres = existsSync(dirMigraciones) ? readdirSync(dirMigraciones).filter((f) => f.endsWith('.sql')) : [];
+  return { modelo: readFileSync(rutaSql, 'utf8'), migraciones: Object.fromEntries(nombres.map((n) => [n, readFileSync(path.join(dirMigraciones, n), 'utf8')])) };
+}
+
+/** La base embebida (PGlite): desarrollo y pruebas. */
+async function motorEmbebido(dir: string | null): Promise<Motor> {
   let pg: PGlite;
-  if (opciones.dir) {
-    mkdirSync(opciones.dir, { recursive: true });
-    pg = new PGlite(path.join(opciones.dir, 'bd'));
+  if (dir) {
+    mkdirSync(dir, { recursive: true });
+    pg = new PGlite(path.join(dir, 'bd'));
   } else {
     pg = new PGlite();
   }
   await pg.waitReady;
+  return {
+    query: async (sql, params = []) => (await pg.query<Fila>(sql, params as any[])).rows,
+    async exec(sql) {
+      await pg.exec(sql);
+    },
+    transaccion: (fn) =>
+      pg.transaction((tx) =>
+        fn({
+          query: async (sql, params = []) => (await tx.query<Fila>(sql, params as any[])).rows,
+          async exec(sql) {
+            await tx.exec(sql);
+          },
+        }),
+      ) as Promise<any>,
+    async cerrar() {
+      await pg.close();
+    },
+  };
+}
+
+export async function abrirBD(opciones: {
+  dir: string | null; rutaSql: string; dirMigraciones: string; catalogo: Catalogo;
+  /** Si se pasa, se usa este PostgreSQL en lugar de la base embebida. */
+  motor?: Motor;
+  /** Si se pasa, el SQL sale de aquí y no de los archivos. */
+  fuente?: FuenteSql;
+}): Promise<BD> {
+  const pg = opciones.motor ?? (await motorEmbebido(opciones.dir));
+  const fuente = opciones.fuente ?? leerFuente(opciones.rutaSql, opciones.dirMigraciones);
 
   // Bases creadas con el nombre anterior del proyecto: se renombran sus esquemas en el sitio, sin perder datos.
   const ANTES = 'edu' + 'ka';
-  const vieja = await pg.query<{ esquema: string | null }>(`select to_regnamespace('${ANTES}_scan')::text as esquema`);
-  if (vieja.rows[0]?.esquema) {
-    await pg.transaction(async (tx) => {
+  const vieja = await pg.query(`select to_regnamespace('${ANTES}_scan')::text as esquema`);
+  if (vieja[0]?.esquema) {
+    await pg.transaccion(async (tx) => {
       await tx.exec(`alter schema ${ANTES}_core rename to winay_core; alter schema ${ANTES}_scan rename to winay_scan;`);
       // El texto de las funciones nombra los esquemas: se vuelven a crear con el nombre nuevo.
-      const funciones = await tx.query<{ definicion: string }>(
+      const funciones = await tx.query(
         `select pg_get_functiondef(p.oid) as definicion from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname in ('winay_core', 'winay_scan') and p.prosrc like '%${ANTES}_%'`,
       );
-      for (const f of funciones.rows) await tx.exec(f.definicion.replaceAll(`${ANTES}_`, 'winay_'));
+      for (const f of funciones) await tx.exec(String(f.definicion).replaceAll(`${ANTES}_`, 'winay_'));
       await tx.query(`update winay_core.cuentas set correo = replace(correo, '@${ANTES}.demo', '@winay.demo') where correo like '%@${ANTES}.demo'`);
     });
   }
 
-  const existe = await pg.query<{ esquema: string | null }>("select to_regnamespace('winay_scan')::text as esquema");
-  if (!existe.rows[0]?.esquema) {
-    await pg.exec(readFileSync(opciones.rutaSql, 'utf8'));
+  const existe = await pg.query("select to_regnamespace('winay_scan')::text as esquema");
+  if (!existe[0]?.esquema) {
+    await pg.transaccion((tx) => tx.exec(fuente.modelo));
   }
 
   // Migraciones: cada archivo .sql de la carpeta se aplica una vez, en orden alfabético.
   await pg.exec('create table if not exists winay_core.migraciones (nombre text primary key, aplicada_en timestamptz not null default now())');
-  const aplicadas = new Set((await pg.query<{ nombre: string }>('select nombre from winay_core.migraciones')).rows.map((f) => f.nombre));
-  const pendientes = existsSync(opciones.dirMigraciones) ? readdirSync(opciones.dirMigraciones).filter((f) => f.endsWith('.sql') && !aplicadas.has(f)).sort() : [];
+  const aplicadas = new Set((await pg.query('select nombre from winay_core.migraciones')).map((f) => f.nombre as string));
+  const pendientes = Object.keys(fuente.migraciones).filter((f) => !aplicadas.has(f)).sort();
   for (const nombre of pendientes) {
-    await pg.transaction(async (tx) => {
-      await tx.exec(readFileSync(path.join(opciones.dirMigraciones, nombre), 'utf8'));
+    await pg.transaccion(async (tx) => {
+      await tx.exec(fuente.migraciones[nombre]!);
       await tx.query('insert into winay_core.migraciones (nombre) values ($1)', [nombre]);
     });
   }
 
   const bd: BD = {
-    async query(sql, params = []) {
-      return (await pg.query<Fila>(sql, params as any[])).rows;
-    },
-    async transaccion(fn) {
-      return (await pg.transaction(async (tx) =>
-        fn({ query: async (sql, params = []) => (await tx.query<Fila>(sql, params as any[])).rows }),
-      )) as Awaited<ReturnType<typeof fn>>;
-    },
-    async cerrar() {
-      await pg.close();
-    },
+    query: (sql, params = []) => pg.query(sql, params),
+    transaccion: (fn) => pg.transaccion((tx) => fn({ query: tx.query })),
+    cerrar: () => pg.cerrar(),
   };
 
   // Mientras Wiñay TEACHER no exista, hay un único docente de demostración.

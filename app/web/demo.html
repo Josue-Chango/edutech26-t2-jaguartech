@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wiñay · demostración</title>
+    <meta name="description" content="Wiñay convierte el cuaderno de un docente en videojuegos educativos. Prueba los juegos de ejemplo." />
+    <style>
+      :root { --tinta: #1b1650; --noche: #120e3a; --crema: #fbf8f0; --oro: #ffc53d; --lila: #d9d5f2; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; color: var(--crema);
+        background: radial-gradient(1200px 600px at 20% -10%, #3a2fb0 0%, transparent 60%), linear-gradient(180deg, #241c7a 0%, var(--noche) 100%);
+        font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; line-height: 1.5;
+      }
+      main { max-width: 920px; margin: 0 auto; padding: 56px 20px 64px; }
+      .marca { font-size: 18px; font-weight: 700; letter-spacing: 3px; color: var(--oro); margin: 0 0 12px; }
+      h1 { font-size: clamp(40px, 8vw, 72px); line-height: 1.05; margin: 0 0 16px; }
+      .entrada { font-size: clamp(18px, 2.6vw, 22px); color: var(--lila); max-width: 640px; margin: 0 0 40px; }
+      .opciones { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+      .opcion {
+        display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; text-decoration: none; color: var(--tinta);
+        background: var(--crema); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); transition: transform 0.12s ease;
+      }
+      .opcion:hover { transform: translateY(-3px); }
+      .opcion:focus-visible { outline: 4px solid var(--oro); outline-offset: 3px; }
+      .opcion h2 { margin: 0; font-size: 26px; line-height: 1.15; }
+      .opcion p { margin: 0; font-size: 17px; color: #4a4672; }
+      .opcion .ir { margin-top: 8px; align-self: flex-start; background: var(--oro); border-radius: 999px; padding: 8px 18px; font-weight: 700; }
+      .nota { margin-top: 40px; padding: 20px 24px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); font-size: 16px; color: var(--lila); }
+      .nota b { color: var(--crema); }
+      @media (prefers-reduced-motion: reduce) { .opcion { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="marca">WIÑAY</p>
+      <h1>Del cuaderno del docente al juego del estudiante</h1>
+      <p class="entrada">Wiñay lee la foto de un cuaderno y la convierte en un videojuego que el docente revisa y publica para su curso. Aquí puedes probar cómo se juega.</p>
+
+      <div class="opciones">
+        <a class="opcion" href="estudiante-demo.html?jugable">
+          <h2>Entrar como estudiante</h2>
+          <p>La app tal como la ve un estudiante: su avatar, sus misiones, la tienda, las tareas y trece juegos que se pueden jugar de verdad.</p>
+          <span class="ir">Entrar y jugar</span>
+        </a>
+        <a class="opcion" href="juego-demo.html">
+          <h2>Probar un juego suelto</h2>
+          <p>Elige cualquiera de los juegos de ejemplo y juégalo directamente, sin pasar por la app.</p>
+          <span class="ir">Jugar</span>
+        </a>
+      </div>
+
+      <p class="nota"><b>Esto es una demostración sin servidor.</b> No incluye el inicio de sesión, la lectura de cuadernos con IA, el panel del docente, la bandeja del psicólogo ni los avisos con n8n: esas partes necesitan el servidor de Wiñay. Todos los nombres y datos son inventados.</p>
+    </main>
+  </body>
+</html>

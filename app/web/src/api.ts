@@ -1,4 +1,5 @@
 // Todas las llamadas al servidor, tipadas con el contrato de compartido/api.ts.
+import { nombreTrasReducir, reducirImagen } from './reducir.ts';
 import type {
   Ajustes,
   Archivo,
@@ -152,6 +153,9 @@ function conJson(metodo: string, cuerpo: unknown): RequestInit {
 
 const seg = encodeURIComponent;
 
+/** Peso máximo de una página al subirla; las más pesadas se reducen antes en el navegador. */
+const MAX_BYTES_PAGINA = 2_500_000;
+
 export interface ArchivoParaSubir {
   contenido: Blob;
   nombre: string;
@@ -204,14 +208,17 @@ export async function subirPaginas(
   origen: OrigenArchivo,
   archivos: ArchivoParaSubir[],
 ): Promise<Archivo[]> {
-  const formulario = new FormData();
-  formulario.append('origen', origen);
-  for (const archivo of archivos) formulario.append('archivo', archivo.contenido, archivo.nombre);
-  const respuesta = await pedir<{ archivos: Archivo[] }>(`/materiales/${seg(materialId)}/archivos`, {
-    method: 'POST',
-    body: formulario,
-  });
-  return respuesta.archivos;
+  // Una página por petición y ya reducida: así cabe también cuando el servidor admite pocos megas por petición.
+  const subidos: Archivo[] = [];
+  for (const archivo of archivos) {
+    const contenido = await reducirImagen(archivo.contenido, MAX_BYTES_PAGINA);
+    const formulario = new FormData();
+    formulario.append('origen', origen);
+    formulario.append('archivo', contenido, nombreTrasReducir(archivo.nombre, archivo.contenido, contenido));
+    const respuesta = await pedir<{ archivos: Archivo[] }>(`/materiales/${seg(materialId)}/archivos`, { method: 'POST', body: formulario });
+    subidos.push(...respuesta.archivos);
+  }
+  return subidos;
 }
 
 export function ordenarPaginas(materialId: string, archivoIds: string[]): Promise<MaterialDetalle> {
@@ -222,9 +229,10 @@ export function guardarAjustes(archivoId: string, ajustes: Ajustes): Promise<Arc
   return pedir<Archivo>(`/archivos/${seg(archivoId)}/ajustes`, conJson('PATCH', ajustes));
 }
 
-export function reemplazarPagina(archivoId: string, archivo: ArchivoParaSubir): Promise<Archivo> {
+export async function reemplazarPagina(archivoId: string, archivo: ArchivoParaSubir): Promise<Archivo> {
+  const contenido = await reducirImagen(archivo.contenido, MAX_BYTES_PAGINA);
   const formulario = new FormData();
-  formulario.append('archivo', archivo.contenido, archivo.nombre);
+  formulario.append('archivo', contenido, nombreTrasReducir(archivo.nombre, archivo.contenido, contenido));
   return pedir<Archivo>(`/archivos/${seg(archivoId)}/contenido`, { method: 'PUT', body: formulario });
 }
 
@@ -398,9 +406,10 @@ export function guardarPerfil(cambios: CambiosPerfil): Promise<PerfilDocente> {
   return pedir<PerfilDocente>('/perfil', conJson('PUT', cambios));
 }
 
-export function subirFotoDePerfil(archivo: File): Promise<PerfilDocente> {
+export async function subirFotoDePerfil(archivo: File): Promise<PerfilDocente> {
+  const contenido = await reducirImagen(archivo, 1_000_000);
   const formulario = new FormData();
-  formulario.append('archivo', archivo, archivo.name);
+  formulario.append('archivo', contenido, nombreTrasReducir(archivo.name, archivo, contenido));
   return pedir<PerfilDocente>('/perfil/foto', { method: 'PUT', body: formulario });
 }
 

@@ -167,11 +167,19 @@ export async function crear(ctx: Contexto, docenteId: string, cuerpo: unknown): 
     [randomUUID(), material.id, extraccion.id, docenteId, cfg.plantilla, `${plantillaDe(ctx, cfg.plantilla).nombre}: ${material.titulo}`.slice(0, 120),
       material.materia, cfg.grado.etapa, cfg.grado.nivel, JSON.stringify(cfg), ctx.generador.nombre],
   );
-  lanzarGeneracion(ctx, f!.id);
+  await lanzarGeneracion(ctx, f!.id);
   return aDetalle(ctx, ctx.bd, f!);
 }
 
-function lanzarGeneracion(ctx: Contexto, juegoId: string) {
+async function lanzarGeneracion(ctx: Contexto, juegoId: string) {
+  if (ctx.lanzador) {
+    try {
+      await ctx.lanzador({ tipo: 'juego', id: juegoId });
+    } catch {
+      await ctx.bd.query("update winay_scan.juegos set estado = 'generacion_fallida', mensaje_estado = 'No se pudo iniciar la generación. Inténtalo de nuevo.', actualizado_en = now() where id = $1 and estado = 'generando'", [juegoId]);
+    }
+    return;
+  }
   const tarea = generar(ctx, juegoId).finally(() => ctx.tareas.delete(tarea));
   ctx.tareas.add(tarea);
 }
@@ -338,6 +346,7 @@ export async function generar(ctx: Contexto, juegoId: string): Promise<void> {
   } catch (error) {
     const mensaje = error instanceof ErrorGeneracion ? error.paraElDocente : 'No se pudo generar el juego. Inténtalo de nuevo.';
     const causa = error instanceof Error ? `${error.message}${error.cause instanceof Error ? ` (${error.cause.message})` : ''}` : String(error);
+    console.error('[winay] generación fallida:', causa.slice(0, 600));
     await ctx.bd.query("update winay_scan.juegos set estado = 'generacion_fallida', mensaje_estado = $2, actualizado_en = now() where id = $1 and estado = 'generando'", [juegoId, mensaje]);
     await ctx.bd.query("insert into winay_scan.trabajos_ia (juego_id, tramo, paso, estado, detalle) values ($1, 'generacion', 'juego', 'error', $2)", [juegoId, causa.slice(0, 1000)]);
   }
@@ -360,7 +369,7 @@ export async function crearVariante(ctx: Contexto, docenteId: string, id: string
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning *`,
     [base.familia_id, base.material_id, base.extraccion_id, docenteId, base.plantilla_clave, base.titulo, base.materia, grado.etapa, grado.nivel, JSON.stringify(cfg), ctx.generador.nombre],
   );
-  lanzarGeneracion(ctx, f!.id);
+  await lanzarGeneracion(ctx, f!.id);
   return aDetalle(ctx, ctx.bd, f!);
 }
 
@@ -376,7 +385,7 @@ export async function regenerar(ctx: Contexto, docenteId: string, id: string): P
       [id, ctx.generador!.nombre],
     );
   });
-  lanzarGeneracion(ctx, id);
+  await lanzarGeneracion(ctx, id);
   return aDetalle(ctx, ctx.bd, nueva!);
 }
 

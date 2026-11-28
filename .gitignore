@@ -1,22 +1,6 @@
-# Variables de entorno reales — NUNCA commitear
 .env
-.env.local
-.env.*.local
-
-# Node / frontend
 node_modules/
-dist/
-build/
-.vite/
+n8n/.datos-local/
 
-# Python (scripts de datos)
-__pycache__/
-*.pyc
-.venv/
-
-# Sistema / editores
-.DS_Store
-Thumbs.db
-*.swp
-.idea/
-.vscode/
+# Local Netlify folder
+.netlify

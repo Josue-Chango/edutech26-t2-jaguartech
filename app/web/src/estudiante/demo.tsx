@@ -8,6 +8,8 @@
 //   ?simular&dentro   empieza con la sesión de un estudiante ya abierta (sin pasar por la entrada).
 //   ?simular&otrorol  la sesión abierta es de un docente.
 //   ?simular&muchas   el aula tiene juegos de las 17 materias (para ver el Mundo lleno).
+//   ?jugable         demostración pública (la que se publica en Netlify): sesión ya abierta y juegos de verdad,
+//                    los de juego/ejemplos.ts con el motor real; las respuestas se comprueban aquí mismo.
 // La entrada de mentira acepta el código de curso "DEMO01" y el PIN "1234" para cualquier nombre.
 // No la importa la aplicación: no entra en la compilación de producción.
 import { StrictMode, useEffect, useState } from 'react';
@@ -20,10 +22,13 @@ import { ARTICULOS, AVATAR_INICIAL, nivelDe } from '../../../compartido/api-estu
 import type { Avatar, InicioEstudiante, Mision, Tienda } from '../../../compartido/api-estudiante.ts';
 import type { Desafio, Juego, PropsReproductor, ResultadoIntento } from '../../../compartido/juego.ts';
 import '../estilos.css';
+import { evaluar } from '../../../compartido/evaluar.ts';
+import { EJEMPLOS } from '../juego/ejemplos.ts';
 import { Estudiante } from './Estudiante.tsx';
 
 const parametros = new URLSearchParams(location.search);
-const simular = parametros.has('simular');
+const jugable = parametros.has('jugable');
+const simular = jugable || parametros.has('simular');
 
 // ------------------------------------------------------------------ servidor de mentira
 
@@ -39,7 +44,21 @@ const juegos: JuegoEnAula[] = [
   { publicacion_id: 'p3', juego_id: 'j3', titulo: 'La sala del ciclo del agua', descripcion: 'Encuentra las pistas para salir.', plantilla: 'escape_room', nombre_plantilla: 'Sala de escape', materia: 'ciencias_naturales', duracion_min: 20, mejor: { precision_pct: 45, completo: false }, recomendado: false, refuerzo: { desafios: 4, conceptos: ['Evaporación', 'Condensación'] } },
 ];
 
-if (parametros.has('muchas')) {
+// Demostración pública: el aula tiene los juegos de ejemplo, que se juegan con el motor real.
+// Quedan fuera los que necesitan una imagen del servidor y los que son solo de prueba interna.
+const jugables = EJEMPLOS.filter(({ nombre, juego }) => !JSON.stringify(juego).includes('material:') && !/genérico|no disponible/i.test(nombre));
+if (jugable) {
+  juegos.length = 0;
+  jugables.forEach(({ nombre, juego }, i) => {
+    juegos.push({
+      publicacion_id: `ej-${i}`, juego_id: juego.id, titulo: juego.titulo, descripcion: juego.descripcion ?? null,
+      plantilla: juego.plantilla.clave, nombre_plantilla: nombre.split(' · ')[0]!, materia: juego.variante.materia,
+      duracion_min: juego.configuracion.duracion_min, mejor: null, recomendado: i === 0, refuerzo: null,
+    });
+  });
+}
+
+if (parametros.has('muchas') && !jugable) {
   for (const materia of MATERIAS) {
     if (juegos.some((j) => j.materia === materia)) continue;
     juegos.push({ publicacion_id: `pm-${materia}`, juego_id: `jm-${materia}`, titulo: `Reto de ${materia.replace(/_/g, ' ')}`, descripcion: null, plantilla: 'memoria', nombre_plantilla: 'Memoria', materia, duracion_min: 10, mejor: null, recomendado: false, refuerzo: null });
@@ -73,6 +92,8 @@ function instalarServidorFalso(): void {
   const original = window.fetch.bind(window);
   let partidas = 0;
   let intentos = 0;
+  // Demostración pública: la partida en curso, con sus intentos y aciertos por desafío.
+  let enJuego: { juego: Juego; intentos: Map<string, number>; acertados: Set<string> } | null = null;
 
   // Estado del estudiante de mentira (el mismo para todos): monedas, experiencia, avatar, lo que tiene y sus misiones.
   let monedas = parametros.has('rico') ? 2000 : 45;
@@ -112,7 +133,9 @@ function instalarServidorFalso(): void {
       misiones,
       materias: parametros.has('vacio')
         ? []
-        : [
+        : jugable
+          ? [...new Set(juegos.map((j) => j.materia))].map((materia) => ({ materia, juegos: juegos.filter((j) => j.materia === materia).length, jugados: 0, progreso_pct: 0 }))
+          : [
             { materia: 'matematicas', juegos: 2, jugados: 1, progreso_pct: 62 },
             { materia: 'ciencias_naturales', juegos: 1, jugados: 1, progreso_pct: 45 },
           ],
@@ -127,7 +150,7 @@ function instalarServidorFalso(): void {
   };
 
   // La sesión de mentira: quién entró, si alguien.
-  let dentro: EstudianteDemo | null = parametros.has('dentro') ? estudiantes[0] : null;
+  let dentro: EstudianteDemo | null = parametros.has('dentro') || jugable ? estudiantes[0] : null;
   let otroRol = parametros.has('otrorol');
   const sesionDe = (e: EstudianteDemo) => ({ usuario: { id: e.id, nombre: e.nombre, rol: 'estudiante', aula: e.aula } });
   const sinSesion = { error: { codigo: 'sin_sesion', mensaje: 'Entra con tu cuenta para continuar.' } };
@@ -148,6 +171,8 @@ function instalarServidorFalso(): void {
       if (ruta === '/api/sesion/salir') {
         dentro = null;
         otroRol = false;
+        // En la demostración pública no hay a dónde volver a entrar: salir lleva a la portada.
+        if (jugable) setTimeout(() => location.assign('demo.html'), 60);
         return new Response(null, { status: 204 });
       }
       if (ruta.startsWith('/api/sesion/aula/')) {
@@ -162,6 +187,18 @@ function instalarServidorFalso(): void {
         return responder(200, sesionDe(quien));
       }
       return responder(404, { error: { codigo: 'no_encontrado', mensaje: 'Ruta de prueba desconocida.' } });
+    }
+    if (ruta.startsWith('/api/avisos')) {
+      // La campana, con dos avisos de ejemplo como los que reparte la automatización.
+      if (opciones?.method === 'POST') return new Response(null, { status: 204 });
+      const hace = (horas: number) => new Date(Date.now() - horas * 3_600_000).toISOString();
+      return responder(200, {
+        sin_leer: 1,
+        avisos: [
+          { id: 'a1', tipo: 'tarea.por_vencer', titulo: 'Una tarea vence pronto', texto: 'Te falta entregar "Dibuja el ciclo del agua". Vence en menos de un día.', enlace: '/estudiante/tareas', importante: false, leido: false, creado_en: hace(1) },
+          { id: 'a2', tipo: 'scan.juego_disponible', titulo: 'Hay un juego nuevo', texto: 'Tu docente publicó un juego para tu curso.', enlace: '/estudiante', importante: false, leido: true, creado_en: hace(26) },
+        ],
+      });
     }
     if (!ruta.startsWith('/api/aula')) return original(entrada, opciones);
 
@@ -247,9 +284,49 @@ function instalarServidorFalso(): void {
       if (refuerzo && cuerpo.publicacion_id !== 'p3') {
         return responder(409, { error: { codigo: 'estado_no_permite', mensaje: 'En este juego no tienes nada que repasar. ¡Vas muy bien!' } });
       }
+      if (jugable) {
+        const elegido = jugables[Number(String(cuerpo.publicacion_id).replace('ej-', ''))];
+        if (!elegido) return responder(404, { error: { codigo: 'no_encontrado', mensaje: 'Ese juego ya no está publicado en tu aula.' } });
+        partidas += 1;
+        enJuego = { juego: elegido.juego, intentos: new Map(), acertados: new Set() };
+        return responder(201, { partida_id: `partida-${partidas}`, juego: elegido.juego, refuerzo: false });
+      }
       partidas += 1;
       intentos = 0;
       return responder(201, { partida_id: `partida-${partidas}`, juego: juegoFalso, refuerzo });
+    }
+    if (jugable && enJuego && /^\/partidas\/[^/]+\/intentos$/.test(resto)) {
+      // Igual que el servidor: la misma función decide si la respuesta es correcta.
+      const desafio = enJuego.juego.niveles.flatMap((n) => n.desafios).find((d) => d.id === cuerpo.desafio_id);
+      if (!desafio) return responder(404, { error: { codigo: 'no_encontrado', mensaje: 'Ese desafío no es de este juego.' } });
+      const intento = (enJuego.intentos.get(desafio.id) ?? 0) + 1;
+      enJuego.intentos.set(desafio.id, intento);
+      const veredicto = evaluar(desafio, cuerpo.respuesta as never);
+      if (veredicto.correcto) enJuego.acertados.add(desafio.id);
+      const resultado: ResultadoIntento = { ...veredicto, intento, intentos_restantes: Math.max(0, enJuego.juego.puntuacion.intentos_por_desafio - intento) };
+      return responder(200, resultado);
+    }
+    if (jugable && enJuego && /^\/partidas\/[^/]+\/terminar$/.test(resto)) {
+      const completo = cuerpo.completo === true;
+      const total = enJuego.juego.niveles.reduce((n, nivel) => n + nivel.desafios.length, 0);
+      const aciertos = enJuego.acertados.size;
+      const antes = nivelDe(xp).numero;
+      const premio = enJuego.juego.configuracion.recompensas;
+      const xpGanado = Math.round((premio.xp_base * aciertos) / Math.max(1, total));
+      const monedasGanadas = completo ? Math.round((premio.monedas_base * aciertos) / Math.max(1, total)) : 0;
+      xp += xpGanado;
+      monedas += monedasGanadas;
+      const nivel = nivelDe(xp);
+      const resultado: ResultadoPartida = {
+        completo, aciertos, desafios: total, precision_pct: total ? Math.round((1000 * aciertos) / total) / 10 : 0, puntaje: aciertos * 100,
+        xp_ganado: xpGanado, monedas_ganadas: monedasGanadas, accesorios: [], xp_total: xp, monedas_total: monedas, nivel,
+        subida: nivel.numero > antes ? { nivel_antes: antes, nivel_despues: nivel.numero } : null,
+        conceptos: [], recomendaciones: [],
+      };
+      const jugado = juegos.find((j) => j.juego_id === enJuego!.juego.id);
+      if (jugado) jugado.mejor = { precision_pct: resultado.precision_pct, completo };
+      enJuego = null;
+      return responder(200, resultado);
     }
     if (/^\/partidas\/[^/]+\/intentos$/.test(resto)) {
       const texto = (cuerpo.respuesta as { texto?: string } | undefined)?.texto;
@@ -350,10 +427,11 @@ function Demo() {
       </p>
     );
   }
-  return <Estudiante ruta={ruta} motor={simular ? MotorFalso : undefined} />;
+  return <Estudiante ruta={ruta} motor={simular && !jugable ? MotorFalso : undefined} />;
 }
 
 if (simular) instalarServidorFalso();
+if (jugable) document.title = 'Wiñay · demostración';
 if (!location.hash) location.hash = '#/estudiante';
 
 const raiz = document.getElementById('raiz');

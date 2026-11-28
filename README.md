@@ -43,6 +43,10 @@ Comprobaciones (133 pruebas; no llaman a la IA real):
 npm run pruebas
 ```
 
+## En línea
+
+La aplicación completa está publicada en **https://winay-demo.netlify.app**, con cuentas reales de docente, psicólogo y estudiante. En `/demo.html` hay una demostración que no pide cuenta. Cómo está montada, en [app/README.md](app/README.md).
+
 ## Qué resuelven la IA y n8n
 
 - **La IA** resuelve el corazón del problema: leer la foto de un cuaderno y convertirla en un juego. Sin ella, el docente tendría que escribir cada juego a mano. Funciona con dos proveedores, con las mismas instrucciones y las mismas reglas: Claude (Anthropic) o modelos abiertos servidos por Groq. **Ejecutada de verdad con Groq**: una página de prueba sobre el ciclo del agua (texto con tipografía que imita letra a mano, no un cuaderno fotografiado) se leyó en 12 segundos y de ella salió un juego en 60 segundos; de 6 desafíos pedidos, el validador del servidor dejó pasar 3 y descartó el resto. Con Claude no se ha ejecutado, y falta probar con fotos de cuadernos reales.

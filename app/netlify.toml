@@ -1,0 +1,27 @@
+# Wiñay en Netlify: la interfaz como sitio estático y el servidor como funciones (netlify/functions).
+# La base de datos es Netlify Database (PostgreSQL) y las fotos van a Netlify Blobs. Ver README.md.
+[build]
+  command = "npm run construir:netlify"
+  publish = "dist-netlify"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  directory = "netlify/functions"
+  # Las funciones llegan ya empaquetadas (netlify/empaquetar.mjs); solo esto se copia aparte porque trae binarios.
+  external_node_modules = ["sharp", "@electric-sql/pglite"]
+
+# Toda la API va a la función "api"; "trabajo-background" hace los trabajos largos de IA.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+# Las rutas que usa n8n (avisos y recordatorios) también las atiende el servidor; exigen su secreto.
+[[redirects]]
+  from = "/internal/*"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true

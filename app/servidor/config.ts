@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RAIZ_DISENO = path.resolve(RAIZ_APP, '..', 'scan-ai');
+const RAIZ_DISENO_LOCAL = path.resolve(RAIZ_APP, '..', 'scan-ai');
 
 export type ModoIA = 'claude' | 'groq' | 'simulada' | 'sin_configurar';
 
@@ -44,6 +44,9 @@ function leerEmergencias(valor: string | undefined): { nombre: string; telefono:
 }
 
 export function leerConfig(argv: string[] = process.argv.slice(2), env: NodeJS.ProcessEnv = process.env): Config {
+  // En funciones en la nube los esquemas y el SQL se dejan en otra carpeta al arrancar.
+  const RAIZ_DISENO = env.WINAY_RAIZ_DISENO || RAIZ_DISENO_LOCAL;
+  const megasPorPagina = Number(env.WINAY_MAX_MB_PAGINA) > 0 ? Number(env.WINAY_MAX_MB_PAGINA) : 12;
   const opcion = (nombre: string) => argv.find((a) => a.startsWith(`--${nombre}=`))?.split('=').slice(1).join('=');
 
   const pedida = opcion('ia') ?? env.WINAY_IA;
@@ -69,7 +72,7 @@ export function leerConfig(argv: string[] = process.argv.slice(2), env: NodeJS.P
     rutaCatalogo: path.join(RAIZ_DISENO, 'schemas', 'catalogo-plantillas.json'),
     rutaEsquemaContenido: path.join(RAIZ_DISENO, 'schemas', 'contenido-extraido.schema.json'),
     rutaEjemploContenido: path.join(RAIZ_DISENO, 'schemas', 'ejemplos', 'contenido-fracciones.json'),
-    limites: { max_paginas: 20, max_bytes_por_pagina: 12 * 1024 * 1024, tipos: ['image/jpeg', 'image/png'] },
+    limites: { max_paginas: 20, max_bytes_por_pagina: megasPorPagina * 1024 * 1024, tipos: ['image/jpeg', 'image/png'] },
     emergencias: leerEmergencias(env.WINAY_EMERGENCIAS),
   };
 }

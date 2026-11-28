@@ -4,6 +4,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import formatos from 'ajv-formats';
 import { almacenEnMemoria, almacenLocal, type Almacen } from './almacen.ts';
 import { abrirBD, type BD, type Catalogo } from './bd.ts';
+import type { Motor } from './bd-nube.ts';
 import type { Config } from './config.ts';
 import { analizadorClaude } from './ia/claude.ts';
 import { MODELOS_GROQ, analizadorGroq } from './ia/groq.ts';
@@ -13,6 +14,12 @@ import { generadorClaude } from './juegos/claude.ts';
 import { generadorGroq } from './juegos/groq.ts';
 import { generadorPorReglas } from './juegos/reglas.ts';
 import type { Generador } from './juegos/tipos.ts';
+
+/** Un trabajo largo de IA: leer un material o generar un juego. */
+export interface Trabajo {
+  tipo: 'analisis' | 'juego';
+  id: string;
+}
 
 /** Todo lo que comparten las rutas y los servicios. */
 export interface Contexto {
@@ -32,14 +39,22 @@ export interface Contexto {
   validarDesafio(desafio: unknown): string[];
   /** Avance del análisis en curso de cada material (solo cuando lo dirige este servidor). */
   progreso: Map<string, { paginas_leidas: number; paginas_total: number }>;
+  /**
+   * Cómo se pone en marcha un trabajo largo de IA. null = en este mismo proceso (servidor normal).
+   * En funciones en la nube el proceso se congela al responder, así que se encarga a una función de segundo plano.
+   */
+  lanzador: ((trabajo: Trabajo) => Promise<void>) | null;
   /** Análisis en segundo plano. Las pruebas esperan a que terminen. */
   tareas: Set<Promise<void>>;
 }
 
-export async function crearContexto(config: Config, opciones: { analizador?: Analizador | null; generador?: Generador | null } = {}): Promise<Contexto> {
+export async function crearContexto(
+  config: Config,
+  opciones: { analizador?: Analizador | null; generador?: Generador | null; motor?: Motor; almacen?: Almacen; lanzador?: Contexto['lanzador'] } = {},
+): Promise<Contexto> {
   const catalogo = JSON.parse(readFileSync(config.rutaCatalogo, 'utf8')) as Catalogo;
-  const bd = await abrirBD({ dir: config.dirDatos, rutaSql: config.rutaSql, dirMigraciones: config.dirMigraciones, catalogo });
-  const almacen = config.dirDatos ? almacenLocal(path.join(config.dirDatos, 'archivos')) : almacenEnMemoria();
+  const bd = await abrirBD({ dir: config.dirDatos, rutaSql: config.rutaSql, dirMigraciones: config.dirMigraciones, catalogo, ...(opciones.motor ? { motor: opciones.motor } : {}) });
+  const almacen = opciones.almacen ?? (config.dirDatos ? almacenLocal(path.join(config.dirDatos, 'archivos')) : almacenEnMemoria());
 
   const modelosGroq = { vision: config.groq.modeloVision ?? MODELOS_GROQ.vision, texto: config.groq.modeloTexto ?? MODELOS_GROQ.texto };
 
@@ -76,6 +91,7 @@ export async function crearContexto(config: Config, opciones: { analizador?: Ana
     },
     validarEsquemaJuego: (juego) => (validarJuego(juego) ? [] : problemas(validarJuego)),
     validarDesafio: (desafio) => (validarDesafio(desafio) ? [] : problemas(validarDesafio)),
+    lanzador: opciones.lanzador ?? null,
     progreso: new Map(),
     tareas: new Set(),
   };

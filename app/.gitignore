@@ -3,3 +3,9 @@ datos/
 datos-demo/
 dist-web/
 .env
+dist-netlify/
+.netlify/
+netlify/recursos.generado.ts
+netlify/functions/
+CUENTAS-NETLIFY.md
+netlify/.cuentas-iniciales.json
