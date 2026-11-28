@@ -3,8 +3,9 @@ import { preparar } from '../nube.ts';
 
 export default async (peticion: Request): Promise<Response> => {
   let app;
+  let ctx;
   try {
-    ({ app } = await preparar(peticion));
+    ({ app, ctx } = await preparar(peticion));
   } catch (error) {
     console.error('[winay] no se pudo arrancar el servidor', error);
     return Response.json({ error: { codigo: 'error_interno', mensaje: 'El servidor no pudo arrancar. Inténtalo de nuevo en un momento.' } }, { status: 500 });
@@ -24,6 +25,10 @@ export default async (peticion: Request): Promise<Response> => {
     headers: cabeceras,
     ...(cuerpo && cuerpo.length ? { payload: cuerpo } : {}),
   });
+
+  // Lo que quedó en marcha (por ejemplo, avisar a n8n de que un estudiante pidió ayuda) termina antes de responder:
+  // en Netlify la función se congela en cuanto responde. Como mucho se esperan 8 segundos.
+  if (ctx.tareas.size) await Promise.race([Promise.allSettled([...ctx.tareas]), new Promise((listo) => setTimeout(listo, 8000))]);
 
   const salida = new Headers();
   for (const [nombre, valor] of Object.entries(r.headers)) {

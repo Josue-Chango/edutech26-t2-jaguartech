@@ -1,0 +1,412 @@
+{
+  "name": "WF16 — AVISOS Y RECORDATORIOS (n8n Cloud)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WF16 — Avisos y recordatorios (n8n Cloud)\nn8n decide **cuándo** se avisa; el sitio de Wiñay decide **a quién** y **qué** (y nunca entrega el mensaje privado del estudiante).\n\n- Al momento: un estudiante pide ayuda → aviso al psicólogo.\n- Cada hora: avisos de ayuda no repartidos o sin abrir, y tareas que vencen en menos de un día.\n- Lunes 7:00 (hora de Ecuador): resumen de la semana para cada docente.\n\nSitio: https://winay-demo.netlify.app. Antes de activarlo, elige en los nodos marcados las dos credenciales Header Auth (ver n8n/README.md).",
+        "height": 270,
+        "width": 860,
+        "color": 5
+      },
+      "id": "72ae586f-f4df-5270-8f92-3f51be7c9fbf",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "winay/avisos",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "8e4b8e11-02c3-50c9-b442-ad72ca453465",
+      "name": "Evento de Wiñay",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e1f8ea38-623b-547e-a328-5351b6ec4f29",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "Wiñay → n8n (secreto del sitio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// La autenticación ya la hizo el nodo anterior (Header Auth). Aquí solo se aceptan los tipos conocidos.\nconst PERMITIDOS = ['ayuda_nueva', 'ayuda_sin_atender', 'tareas_por_vencer', 'resumen_semanal'];\nconst cuerpo = $input.first().json.body || {};\nif (!PERMITIDOS.includes(cuerpo.que)) {\n  throw new Error('Evento desconocido.');\n}\nreturn [{ json: { que: cuerpo.que, solicitud_id: cuerpo.solicitud_id || '' } }];\n"
+      },
+      "id": "737e30be-1f10-5fff-90f4-cc755ba32908",
+      "name": "Leer evento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "2c4c6c10-087d-5e92-8b01-49f87c270700",
+      "name": "Cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2125bae9-00ee-5926-8249-c05054418426",
+              "name": "que",
+              "value": "ayuda_nueva",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "af8c55e6-7595-5908-8793-9c6e660ff264",
+      "name": "Ayuda sin repartir",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ebff79d0-5059-52da-b9ec-c5a5e3ddf2c8",
+              "name": "que",
+              "value": "ayuda_sin_atender",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "70873cae-98b4-57f4-8157-b1c933f66e1b",
+      "name": "Ayuda sin atender",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f72726ad-2463-5837-9ac8-c091aac41f04",
+              "name": "que",
+              "value": "tareas_por_vencer",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1caa5550-7ff1-5e12-88cf-321d1141e743",
+      "name": "Tareas por vencer",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "00ef67f0-8ab7-599f-acf6-5285199a0272",
+      "name": "Lunes a las 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "010b4bf8-b33e-5b86-b330-d0e098f1e95c",
+              "name": "que",
+              "value": "resumen_semanal",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "be111b70-2f0a-560b-ab3e-ae920d3cdd84",
+      "name": "Resumen semanal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://winay-demo.netlify.app/internal/avisos/pendientes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "que",
+              "value": "={{ $json.que }}"
+            },
+            {
+              "name": "solicitud_id",
+              "value": "={{ $json.solicitud_id || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "606041bd-6aad-51ca-8582-69063598a9f9",
+      "name": "Pedir avisos pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "n8n → Wiñay (secreto interno)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "avisos",
+        "options": {}
+      },
+      "id": "c2cd412b-0073-5c5d-9b4d-b6c99c2d51b4",
+      "name": "Un aviso por persona",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        760,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://winay-demo.netlify.app/internal/notificaciones",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ para: $json.para, tipo: $json.tipo, clave: $json.clave, datos: $json.datos }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "9ff68f2e-a73c-54f2-a0af-cc334fbafb19",
+      "name": "Guardar aviso en la campana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURAR",
+          "name": "n8n → Wiñay (secreto interno)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Evento de Wiñay": {
+      "main": [
+        [
+          {
+            "node": "Leer evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer evento": {
+      "main": [
+        [
+          {
+            "node": "Pedir avisos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada hora": {
+      "main": [
+        [
+          {
+            "node": "Ayuda sin repartir",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ayuda sin atender",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tareas por vencer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ayuda sin repartir": {
+      "main": [
+        [
+          {
+            "node": "Pedir avisos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ayuda sin atender": {
+      "main": [
+        [
+          {
+            "node": "Pedir avisos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tareas por vencer": {
+      "main": [
+        [
+          {
+            "node": "Pedir avisos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lunes a las 7": {
+      "main": [
+        [
+          {
+            "node": "Resumen semanal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen semanal": {
+      "main": [
+        [
+          {
+            "node": "Pedir avisos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir avisos pendientes": {
+      "main": [
+        [
+          {
+            "node": "Un aviso por persona",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un aviso por persona": {
+      "main": [
+        [
+          {
+            "node": "Guardar aviso en la campana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Guayaquil",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

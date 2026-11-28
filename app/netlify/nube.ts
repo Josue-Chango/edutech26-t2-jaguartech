@@ -99,6 +99,11 @@ export function preparar(peticion: Request): Promise<{ ctx: Contexto; app: Fasti
     if (!entorno.WINAY_TOKEN_INTERNO && entorno.WINAY_CUENTAS_INICIALES) {
       entorno.WINAY_TOKEN_INTERNO = createHash('sha256').update(`winay-interno:${entorno.WINAY_CUENTAS_INICIALES}`).digest('hex');
     }
+    // Y el secreto con el que el sitio avisa a n8n (n8n Cloud lo comprueba con una credencial Header Auth).
+    // Los dos valores los calcula para el usuario netlify/secretos-n8n.mjs.
+    if (!entorno.WINAY_TOKEN_N8N && entorno.WINAY_CUENTAS_INICIALES) {
+      entorno.WINAY_TOKEN_N8N = createHash('sha256').update(`winay-n8n:${entorno.WINAY_CUENTAS_INICIALES}`).digest('hex');
+    }
     const config = leerConfig([], entorno);
     config.dirDatos = null;
     const bd = getDatabase();

@@ -9,3 +9,4 @@ netlify/recursos.generado.ts
 netlify/functions/
 CUENTAS-NETLIFY.md
 netlify/.cuentas-iniciales.json
+netlify/.secretos-n8n.md

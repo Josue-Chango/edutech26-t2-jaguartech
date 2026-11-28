@@ -4,7 +4,7 @@ n8n hace en Wiñay lo que no le toca a una aplicación web: lo que depende **del
 
 | Workflow | Qué hace | Estado |
 | --- | --- | --- |
-| [WF16 — Avisos y recordatorios](WF16-avisos-y-recordatorios.json) | Avisa al psicólogo cuando un estudiante pide ayuda, insiste si nadie lo abre, recuerda a los estudiantes las tareas que vencen y envía a cada docente su resumen semanal | **Ejecutado y comprobado** en n8n 2.49 |
+| [WF16 — Avisos y recordatorios](WF16-avisos-y-recordatorios.json) ([versión para n8n Cloud](WF16-avisos-n8n-cloud.json)) | Avisa al psicólogo cuando un estudiante pide ayuda, insiste si nadie lo abre, recuerda a los estudiantes las tareas que vencen y envía a cada docente su resumen semanal | **Ejecutado y comprobado** en n8n 2.49 |
 | [WF15 — Generador de juegos desde cuadernos](WF15-generador-juegos-desde-cuadernos.json) | Dirige la lectura del material con la IA, página por página | Diseñado; sin ejecutar (necesita la clave de la IA) |
 
 ## WF16: quién hace qué
@@ -65,6 +65,30 @@ Lo que hay que saber:
 - n8n sigue corriendo en este equipo: los avisos llegan mientras esté encendido. Para tenerlo siempre activo hace falta un n8n alojado (n8n Cloud o un servidor propio).
 - El sitio no puede llamar a un n8n que está en un equipo particular, así que el aviso de ayuda no sale al instante: lo recoge la pasada de cada hora.
 - El secreto entre n8n y el sitio se deriva del archivo `app/netlify/.cuentas-iniciales.json` (no se sube al repositorio); no hay que configurarlo en ningún lado.
+
+## n8n Cloud (producción)
+
+Para que los avisos lleguen siempre, sin depender de una computadora encendida, WF16 corre en **n8n Cloud** con el archivo [WF16-avisos-n8n-cloud.json](WF16-avisos-n8n-cloud.json). Es el mismo flujo, adaptado a Cloud:
+
+- **Sin variables de entorno.** n8n Cloud no las ofrece en el plan Starter: la dirección del sitio (`https://winay-demo.netlify.app`) va escrita en los nodos y los secretos van como **credenciales**.
+- **Hora de Ecuador.** El flujo trae la zona horaria `America/Guayaquil`, así que el resumen sale los lunes a las 7:00 de Ecuador.
+- **Consumo:** unas 750 ejecuciones al mes (una por hora, más la semanal y los avisos al momento). Cabe en el plan Starter (2 500 al mes).
+
+### Pasos (una sola vez)
+
+1. **Los dos secretos.** En `app/`, ejecuta `node netlify/secretos-n8n.mjs`. Escribe `app/netlify/.secretos-n8n.md`, que no se sube al repositorio. El sitio los calcula por su cuenta, así que no hay que ponerlos en Netlify.
+2. **Crea la cuenta** en n8n Cloud. Tu instancia tendrá una dirección como `https://<nombre>.app.n8n.cloud`.
+3. **Crea dos credenciales** de tipo **Header Auth** (Overview → Credentials → Create credential → Header Auth), con los nombres y valores del archivo del paso 1:
+   - `Wiñay → n8n (secreto del sitio)`: Name `x-winay-token` y su valor.
+   - `n8n → Wiñay (secreto interno)`: Name `x-winay-token` y su valor.
+4. **Importa el flujo:** Create workflow → menú ⋯ → Import from File → `n8n/WF16-avisos-n8n-cloud.json`.
+5. **Elige las credenciales** en los tres nodos que las usan: "Evento de Wiñay" (la del sitio) y "Pedir avisos pendientes" y "Guardar aviso en la campana" (la interna).
+6. **Actívalo** (Publish / Active). Solo activo funciona la dirección de producción del webhook.
+7. **Conecta el sitio:** en Netlify, variable `WINAY_N8N_URL` = la dirección de tu instancia (sin barra final), y vuelve a desplegar. Desde entonces, cuando un estudiante pide ayuda el sitio avisa a n8n al momento.
+
+### Cómo comprobarlo
+
+En n8n, abre el flujo y pulsa **Execute workflow** en "Cada hora": debe terminar en verde. Después, entra como estudiante en el sitio y pide ayuda: el aviso debe aparecer en la campana del psicólogo en pocos segundos, y en n8n verás una ejecución de "Evento de Wiñay".
 
 ## Otro canal (correo, WhatsApp, Telegram)
 
