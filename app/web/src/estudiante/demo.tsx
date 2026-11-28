@@ -1,5 +1,6 @@
 // Página de prueba (web/estudiante-demo.html): monta <Estudiante> sin depender de App.tsx.
-//   ?simular          responde /api/aula con datos inventados y usa un motor de juego de mentira.
+//   ?simular          responde /api/aula con datos inventados y usa un motor de juego de mentira (solo en desarrollo;
+//                     en el sitio publicado equivale a ?jugable).
 //   ?simular&vacio    el aula no tiene juegos publicados.
 //   ?simular&fallo    todas las llamadas fallan con un error de la API.
 //   ?simular&sinpsicologo  el colegio no tiene a nadie asignado para leer los avisos de ayuda.
@@ -27,7 +28,9 @@ import { EJEMPLOS } from '../juego/ejemplos.ts';
 import { Estudiante } from './Estudiante.tsx';
 
 const parametros = new URLSearchParams(location.search);
-const jugable = parametros.has('jugable');
+// En el sitio publicado nunca se muestra el motor de mentira: cualquier enlace con ?simular (también los antiguos,
+// como ?simular&dentro&muchas) abre los juegos de verdad. El motor de mentira queda solo para desarrollo.
+const jugable = parametros.has('jugable') || (import.meta.env.PROD && parametros.has('simular'));
 const simular = jugable || parametros.has('simular');
 
 // ------------------------------------------------------------------ servidor de mentira
