@@ -1,0 +1,954 @@
+/*
+  Vista del psicólogo: cuenta, secciones, lista de estudiantes y ficha de seguimiento.
+  Continúa pantallas/bienestar.css (mismas variables --bn-*): sobria, sin degradados ni relieve.
+*/
+
+/* ------------------------------------------------------------------ cuenta, secciones y acceso */
+
+.bn-cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.bn-cuenta-nombre {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bn-boton.bn-boton-cabecera {
+  min-height: 40px;
+  padding: 4px 14px;
+  border-color: color-mix(in srgb, var(--ek-texto-claro) 55%, transparent);
+  background: transparent;
+  color: var(--ek-texto-claro);
+  font-size: 0.9375rem;
+}
+
+.bn-boton.bn-boton-cabecera:hover:not(:disabled) {
+  border-color: var(--ek-texto-claro);
+  background: color-mix(in srgb, var(--ek-texto-claro) 12%, transparent);
+}
+
+.bn-secciones {
+  border-top: 1px solid color-mix(in srgb, var(--ek-texto-claro) 18%, transparent);
+}
+
+.bn-secciones ul {
+  display: flex;
+  gap: 4px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 calc(var(--borde) - 10px);
+  list-style: none;
+}
+
+.bn-secciones a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 10px;
+  border-bottom: 3px solid transparent;
+  color: var(--ek-texto-claro-suave);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bn-secciones a:hover {
+  color: var(--ek-texto-claro);
+}
+
+.bn-secciones a[aria-current='page'] {
+  border-bottom-color: var(--ek-texto-claro);
+  color: var(--ek-texto-claro);
+}
+
+.bn-secciones a:focus-visible {
+  outline-offset: -3px;
+}
+
+.bn-secciones-cuenta {
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: var(--ek-radio-pildora);
+  background: var(--ek-texto-claro);
+  color: var(--bn-tinta);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  text-align: center;
+}
+
+a.bn-boton {
+  text-decoration: none;
+}
+
+.bn-acceso {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  width: 100%;
+  max-width: 620px;
+  margin: 24px auto 0;
+  padding: 24px 20px;
+  border: 1.5px solid var(--bn-linea);
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+}
+
+.bienestar .bn-acceso h1 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.bn-acceso-icono {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--ek-radio-s);
+  background: var(--bn-fondo);
+  color: var(--bn-tinta);
+}
+
+.bn-acceso-estado {
+  font-weight: 700;
+}
+
+.bn-acceso-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* ------------------------------------------------------------------ piezas comunes */
+
+/* El título recibe el foco al cambiar de subpantalla, sin dibujar un marco: no es un control. */
+.bienestar h1:focus {
+  outline: none;
+}
+
+.bn-enlace-flecha {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  font-weight: 700;
+}
+
+.bn-enlace-atras {
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.bn-enlace-atras:hover {
+  color: var(--tinta);
+  text-decoration: underline;
+}
+
+.bn-boton-texto {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.bn-boton-texto-peligro {
+  color: var(--rojo-fuerte);
+}
+
+.bn-boton.bn-boton-peligro {
+  border-color: var(--rojo-fuerte);
+  background: var(--rojo-fuerte);
+  color: var(--ek-texto-claro);
+}
+
+.bn-apagado,
+.bn-sin-datos {
+  color: var(--tinta-suave);
+}
+
+.bn-nota-al-margen {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.bn-solicitud-destacada {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+/* Cifras de resumen: el número manda, el rótulo acompaña. */
+.bn-cifras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1.5px solid var(--bn-linea);
+  border-radius: var(--ek-radio-s);
+  background: var(--bn-linea);
+}
+
+.bn-cifras > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--superficie);
+}
+
+.bn-cifras dt {
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bn-cifras dd {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.bn-cifras dd.bn-cifra-texto {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.bn-cifras dd.bn-cifra-nota {
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Etiquetas de estado: color, y siempre con su texto. */
+.bn-etiqueta {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--ek-radio-pildora);
+  background: var(--bn-fondo);
+  color: var(--tinta);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--linea-fuerte);
+}
+
+.bn-etiqueta-refuerzo,
+.bn-etiqueta-tarea-devuelta {
+  background: var(--resaltador-suave);
+  color: var(--ocre);
+  box-shadow: inset 0 0 0 1px var(--ocre-borde);
+}
+
+.bn-etiqueta-con_dificultad,
+.bn-etiqueta-tarea-atrasada {
+  background: var(--rojo-suave);
+  color: var(--rojo-fuerte);
+  box-shadow: inset 0 0 0 1px var(--rojo);
+}
+
+.bn-etiqueta-en_progreso,
+.bn-etiqueta-tarea-entregada {
+  background: var(--azul-suave);
+  color: var(--azul);
+  box-shadow: inset 0 0 0 1px var(--azul);
+}
+
+.bn-etiqueta-dominado,
+.bn-etiqueta-tarea-revisada {
+  background: var(--verde-suave);
+  color: var(--verde);
+  box-shadow: inset 0 0 0 1px var(--verde);
+}
+
+.bn-medidor {
+  display: block;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--ek-radio-pildora);
+  background: color-mix(in srgb, var(--bn-linea) 70%, var(--superficie));
+}
+
+.bn-medidor > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tinta-suave);
+}
+
+.bn-medidor-con_dificultad > span {
+  background: var(--rojo);
+}
+
+.bn-medidor-en_progreso > span {
+  background: var(--azul);
+}
+
+.bn-medidor-dominado > span {
+  background: var(--verde);
+}
+
+.bn-precision {
+  display: inline-grid;
+  grid-template-columns: 3.4em minmax(48px, 80px);
+  gap: 8px;
+  align-items: center;
+}
+
+.bn-precision-numero {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ lista de estudiantes */
+
+.bn-busqueda {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid var(--bn-linea);
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+}
+
+.bn-campo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bn-campo label {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.bn-campo input,
+.bn-campo select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+  font-size: 1rem;
+}
+
+.bn-casilla {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bn-casilla input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--bn-tinta);
+}
+
+.bn-recuento-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+/* Tablas: en pantallas estrechas cada fila es una tarjeta con sus rótulos. */
+.bn-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.bn-tabla thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bn-tabla tbody {
+  display: grid;
+  gap: 10px;
+}
+
+.bn-tabla tbody tr {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--bn-linea);
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+}
+
+.bn-tabla tbody th,
+.bn-tabla tbody td {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.bn-tabla tbody td::before {
+  content: attr(data-etiqueta);
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.bn-tabla tbody .bn-celda-nombre {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bn-linea);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.bn-nombre-enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--tinta);
+  font-weight: 800;
+}
+
+.bn-marca-aviso {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 10px 2px 8px;
+  border-radius: var(--ek-radio-pildora);
+  background: var(--azul);
+  color: var(--ek-texto-claro);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bn-marca-aviso:hover {
+  text-decoration: underline;
+}
+
+.bn-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* La tabla de datos del gráfico es pequeña: se queda como tabla también en el móvil. */
+.bn-tabla.bn-tabla-fija thead {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.bn-tabla.bn-tabla-fija tbody {
+  display: table-row-group;
+}
+
+.bn-tabla.bn-tabla-fija tbody tr {
+  display: table-row;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.bn-tabla.bn-tabla-fija th,
+.bn-tabla.bn-tabla-fija td {
+  display: table-cell;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--bn-linea);
+  font-size: 0.9375rem;
+}
+
+.bn-tabla.bn-tabla-fija thead th {
+  background: none;
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.bn-tabla.bn-tabla-fija .bn-num {
+  text-align: right;
+}
+
+/* ------------------------------------------------------------------ ficha de seguimiento */
+
+.bn-llamadas {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-llamada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1.5px solid var(--bn-linea);
+  border-left-width: 5px;
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+}
+
+.bn-llamada-aviso {
+  border-left-color: var(--azul);
+}
+
+.bn-llamada-refuerzo {
+  border-left-color: var(--ocre-borde);
+}
+
+.bn-llamada-inactivo {
+  border-left-color: var(--linea-fuerte);
+}
+
+.bn-llamada > span:last-child {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.bn-ficha,
+.bn-ficha-columna {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.bn-seccion {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+  border: 1.5px solid var(--bn-linea);
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+}
+
+.bn-seccion .aviso {
+  margin-block: 0;
+}
+
+.bn-seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+.bn-seccion-nota {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.bn-seccion .bn-vacio {
+  max-width: none;
+}
+
+.bn-seccion .bn-tabla tbody tr {
+  background: var(--bn-fondo);
+}
+
+.bn-grafico {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bn-grafico-marco {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.bn-grafico-marco svg {
+  display: block;
+}
+
+.bn-grafico-guia {
+  stroke: var(--bn-linea);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.bn-grafico-base {
+  stroke: var(--linea-fuerte);
+  stroke-width: 1;
+}
+
+.bn-grafico-texto {
+  fill: var(--tinta-suave);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bn-grafico-barra {
+  fill: var(--azul);
+}
+
+.bn-grafico-barra-elegida {
+  fill: var(--bn-tinta);
+}
+
+.bn-grafico-franja {
+  fill: var(--bn-fondo);
+}
+
+.bn-grafico-detalle {
+  min-height: 1.5em;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.bn-detalles summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--azul);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bn-temas,
+.bn-renglones,
+.bn-historial,
+.bn-notas {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-temas > li,
+.bn-renglones > li,
+.bn-historial > li {
+  padding: 10px 0;
+  border-top: 1px solid var(--bn-linea);
+}
+
+.bn-temas > li:first-child,
+.bn-renglones > li:first-child,
+.bn-historial > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.bn-temas > li:last-child,
+.bn-renglones > li:last-child,
+.bn-historial > li:last-child {
+  padding-bottom: 0;
+}
+
+.bn-tema {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.bn-tema-nombre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bn-tema-medida {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) 3.4em;
+  gap: 10px;
+  align-items: center;
+}
+
+.bn-tema-pct {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+
+.bn-renglones > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bn-renglones > li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bn-renglon-dato {
+  flex: none;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.bn-historial-aviso {
+  display: grid;
+  gap: 2px;
+}
+
+.bn-historial-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.bn-historial-fecha,
+.bn-historial-origen {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.bn-historial-motivo {
+  font-weight: 700;
+}
+
+.bn-privado {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-left: 3px solid var(--bn-tinta);
+  background: var(--bn-fondo);
+  font-size: 0.9375rem;
+}
+
+.bn-privado .icono {
+  margin-top: 2px;
+}
+
+/* En el pie del formulario el hueco del aviso se conserva: el botón no cambia de sitio. */
+.bn-nota-pie .bn-hecho:empty {
+  display: block;
+}
+
+.bn-notas {
+  gap: 10px;
+}
+
+.bn-nota-vista {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--bn-linea);
+  border-left: 3px solid var(--bn-tinta);
+  border-radius: 6px;
+  background: var(--bn-fondo);
+}
+
+.bn-nota-vista-docente {
+  border-left-color: var(--linea-fuerte);
+}
+
+.bn-nota-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.bn-nota-autor {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.bn-nota-texto {
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bn-nota-vista .bn-boton-texto {
+  min-height: 36px;
+  margin-bottom: -6px;
+  font-size: 0.9375rem;
+}
+
+.bn-confirmar {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bn-linea);
+  font-weight: 700;
+}
+
+.bn-confirmar-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 620px) {
+  .bn-cifras {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .bn-busqueda {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .bn-casilla {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .bn-acceso {
+    padding: 32px;
+  }
+}
+
+/* Con sitio, las tarjetas vuelven a ser una tabla. */
+@media (min-width: 860px) {
+  .bn-tabla-marco {
+    overflow-x: auto;
+    border: 1.5px solid var(--bn-linea);
+    border-radius: var(--ek-radio-s);
+    background: var(--superficie);
+  }
+
+  .bn-seccion .bn-tabla-marco {
+    border-width: 1px;
+  }
+
+  .bn-tabla thead {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .bn-tabla tbody {
+    display: table-row-group;
+  }
+
+  .bn-tabla tbody tr,
+  .bn-seccion .bn-tabla tbody tr {
+    display: table-row;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .bn-tabla thead th {
+    padding: 10px 14px;
+    border-bottom: 1.5px solid var(--bn-linea);
+    background: var(--bn-fondo);
+    color: var(--tinta-suave);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    vertical-align: bottom;
+  }
+
+  .bn-tabla tbody th,
+  .bn-tabla tbody td {
+    display: table-cell;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--bn-linea);
+    vertical-align: middle;
+  }
+
+  .bn-tabla tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .bn-tabla tbody td::before {
+    content: none;
+  }
+
+  .bn-tabla tbody .bn-celda-nombre {
+    padding-bottom: 10px;
+    font-size: 1rem;
+  }
+
+  .bn-tabla-estudiantes tbody tr:hover {
+    background: var(--bn-fondo);
+  }
+
+  .bn-tabla .bn-num {
+    text-align: right;
+  }
+
+  .bn-celda-nombre .bn-marca-aviso {
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+}
+
+@media (min-width: 1000px) {
+  .bn-ficha {
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .bn-seccion {
+    padding: 18px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bn-secciones a,
+  .bn-boton,
+  .bn-filtro {
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .bn-medidor > span {
+    background: CanvasText;
+  }
+
+  .bn-grafico-barra {
+    fill: CanvasText;
+  }
+}

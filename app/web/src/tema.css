@@ -1,0 +1,164 @@
+/* Sistema visual de Wiñay: aspecto de videojuego móvil.
+   Fondos azul noche y violeta, superficies brillantes y redondeadas, botones con relieve,
+   oro para monedas y premios. Todas las pantallas (estudiante, docente y motor de juego)
+   toman de aquí colores, tipografía, radios y sombras: no se definen colores sueltos en otro sitio. */
+
+@import '@fontsource-variable/baloo-2';
+@import '@fontsource-variable/nunito';
+
+:root {
+  /* Tipografía: Baloo 2 para títulos, números y botones; Nunito para leer. */
+  --ek-fuente-titulo: 'Baloo 2 Variable', 'Baloo 2', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --ek-fuente-texto: 'Nunito Variable', 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+
+  /* Fondos del mundo del estudiante */
+  --ek-noche: #0e1247;
+  --ek-azul-profundo: #1b2a8f;
+  --ek-violeta-profundo: #4a1fb0;
+  --ek-fondo-juego: radial-gradient(120% 80% at 50% 0%, #3d5bff 0%, #2a2bb8 38%, #3a1a9c 70%, #150f52 100%);
+
+  /* Marca */
+  --ek-azul: #2f6bff;
+  --ek-azul-claro: #5fb8ff;
+  --ek-cian: #36e0ff;
+  --ek-violeta: #7c3ff5;
+  --ek-violeta-claro: #b08bff;
+  --ek-rosa: #ff5fa8;
+
+  /* Premios y avisos */
+  --ek-oro: #ffc933;
+  --ek-oro-oscuro: #e08f00;
+  --ek-naranja: #ff8a1f;
+  --ek-verde: #2fd27a;
+  --ek-verde-oscuro: #169a52;
+  --ek-rojo: #ff4d63;
+  --ek-rojo-oscuro: #c92341;
+
+  /* Rarezas de la tienda */
+  --ek-comun: #8fa3c8;
+  --ek-raro: #3d8bff;
+  --ek-epico: #a65bff;
+  --ek-legendario: #ffb020;
+
+  /* Texto */
+  --ek-texto-claro: #ffffff;
+  --ek-texto-claro-suave: #cfd6ff;
+  --ek-texto-oscuro: #1b1f4b;
+  --ek-texto-oscuro-suave: #5a6090;
+
+  /* Superficies */
+  --ek-cristal: rgba(255, 255, 255, 0.12);            /* tarjeta sobre fondo oscuro */
+  --ek-cristal-borde: rgba(255, 255, 255, 0.28);
+  --ek-tarjeta: #ffffff;                              /* tarjeta clara */
+  --ek-tarjeta-borde: #dfe4ff;
+  --ek-fondo-claro: #eef1ff;                          /* fondo de las pantallas del docente */
+
+  /* Forma */
+  --ek-radio-s: 12px;
+  --ek-radio-m: 18px;
+  --ek-radio-l: 26px;
+  --ek-radio-pildora: 999px;
+
+  /* Relieve: los botones y tarjetas "pesan" hacia abajo */
+  --ek-sombra-tarjeta: 0 10px 24px rgba(10, 12, 60, 0.28);
+  --ek-sombra-suave: 0 4px 14px rgba(40, 50, 140, 0.16);
+  --ek-brillo: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+
+  --ek-alto-nav: 72px;
+}
+
+/* ---------- piezas comunes ---------- */
+
+.ek-titulo {
+  font-family: var(--ek-fuente-titulo);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.2px;
+}
+
+/* Botón con relieve. Variantes: -oro (acción principal del estudiante), -violeta, -azul, -verde, -claro. */
+.ek-boton {
+  --_cara: var(--ek-violeta);
+  --_canto: #4f1fc0;
+  --_texto: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: var(--ek-radio-pildora);
+  background: var(--_cara);
+  color: var(--_texto);
+  font-family: var(--ek-fuente-titulo);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--_canto), var(--ek-brillo);
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+.ek-boton:hover { filter: brightness(1.06); }
+.ek-boton:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--_canto), var(--ek-brillo); }
+.ek-boton:focus-visible { outline: 3px solid var(--ek-cian); outline-offset: 3px; }
+.ek-boton:disabled, .ek-boton[aria-disabled='true'] { filter: grayscale(0.7) brightness(0.9); cursor: not-allowed; }
+.ek-boton-oro { --_cara: linear-gradient(180deg, #ffd95a, #ffb21f); --_canto: var(--ek-oro-oscuro); --_texto: #4a2c00; }
+.ek-boton-azul { --_cara: linear-gradient(180deg, #58a6ff, #2f6bff); --_canto: #1b46c9; }
+.ek-boton-verde { --_cara: linear-gradient(180deg, #4be08e, #1fb866); --_canto: var(--ek-verde-oscuro); }
+.ek-boton-rojo { --_cara: linear-gradient(180deg, #ff7384, #f03a55); --_canto: var(--ek-rojo-oscuro); }
+.ek-boton-claro { --_cara: #ffffff; --_canto: #c9d0f5; --_texto: var(--ek-texto-oscuro); }
+
+/* Tarjeta de cristal (sobre fondo oscuro) y tarjeta clara. */
+.ek-cristal {
+  background: var(--ek-cristal);
+  border: 1.5px solid var(--ek-cristal-borde);
+  border-radius: var(--ek-radio-l);
+  box-shadow: var(--ek-sombra-tarjeta);
+  backdrop-filter: blur(8px);
+  color: var(--ek-texto-claro);
+}
+.ek-tarjeta {
+  background: var(--ek-tarjeta);
+  border: 1.5px solid var(--ek-tarjeta-borde);
+  border-radius: var(--ek-radio-l);
+  box-shadow: var(--ek-sombra-suave);
+  color: var(--ek-texto-oscuro);
+}
+
+/* Contador de monedas o experiencia: píldora oscura con icono a la izquierda. */
+.ek-contador {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 2px 14px 2px 4px;
+  border-radius: var(--ek-radio-pildora);
+  background: rgba(8, 10, 50, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-family: var(--ek-fuente-titulo);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de progreso con brillo. Se usa con style="--ek-avance: 0.58". */
+.ek-barra {
+  height: 14px;
+  border-radius: var(--ek-radio-pildora);
+  background: rgba(8, 10, 50, 0.4);
+  overflow: hidden;
+}
+.ek-barra > span {
+  display: block;
+  height: 100%;
+  width: calc(var(--ek-avance, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(180deg, #ffe27a, var(--ek-oro) 55%, var(--ek-naranja));
+  box-shadow: var(--ek-brillo);
+  transition: width 500ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ek-boton, .ek-barra > span { transition: none; }
+}

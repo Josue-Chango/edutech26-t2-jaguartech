@@ -1,0 +1,425 @@
+{
+  "version_catalogo": "1.0",
+  "descripcion": "Catálogo de plantillas de juego de Wiñay SCAN AI. Una plantilla es el 'mundo' (movimiento, narrativa, reglas); una mecánica es el componente interactivo donde el estudiante demuestra lo que sabe. La IA solo elige plantillas y mecánicas de este catálogo y rellena sus datos: nunca escribe código.",
+  "mecanicas": [
+    {
+      "clave": "emparejar",
+      "nombre": "Emparejar",
+      "descripcion": "Unir cada elemento con su pareja (concepto-definición, fracción-equivalente, palabra-imagen)."
+    },
+    {
+      "clave": "clasificar",
+      "nombre": "Clasificar",
+      "descripcion": "Llevar cada elemento a la categoría que le corresponde."
+    },
+    {
+      "clave": "ordenar",
+      "nombre": "Ordenar",
+      "descripcion": "Poner elementos en la secuencia correcta (pasos, hechos históricos, de menor a mayor)."
+    },
+    {
+      "clave": "arrastrar_a_zona",
+      "nombre": "Arrastrar a zona",
+      "descripcion": "Colocar fichas sobre zonas de una imagen: rotular un diagrama, ubicar en un mapa."
+    },
+    {
+      "clave": "construir",
+      "nombre": "Construir",
+      "descripcion": "Armar un objeto con piezas: una oración, una ecuación, una molécula, una figura, una línea de tiempo."
+    },
+    {
+      "clave": "entrada_numerica",
+      "nombre": "Respuesta numérica",
+      "descripcion": "Escribir un número, decimal o fracción. La respuesta se recalcula con una expresión verificable."
+    },
+    {
+      "clave": "entrada_texto",
+      "nombre": "Respuesta escrita",
+      "descripcion": "Escribir una palabra o frase corta, con lista de respuestas aceptadas."
+    },
+    {
+      "clave": "seleccion",
+      "nombre": "Selección",
+      "descripcion": "Elegir entre opciones. Uso limitado: como máximo el 25 % de los desafíos de un juego."
+    },
+    {
+      "clave": "memoria_pares",
+      "nombre": "Memoria",
+      "descripcion": "Voltear cartas y encontrar parejas relacionadas."
+    },
+    {
+      "clave": "simulacion",
+      "nombre": "Simulación",
+      "descripcion": "Mover parámetros de un modelo predefinido (física, química, fracciones) hasta cumplir una meta."
+    },
+    {
+      "clave": "dialogo",
+      "nombre": "Diálogo",
+      "descripcion": "Conversación o historia con decisiones; cada opción tiene valoración y retroalimentación."
+    }
+  ],
+  "plantillas": [
+    {
+      "clave": "aventura_3d",
+      "nombre": "Aventura 3D",
+      "motor": "3d",
+      "fase": 3,
+      "como_ensena": "El estudiante recorre un mundo; cada zona se desbloquea aplicando un concepto del material sobre objetos del propio mundo.",
+      "mecanicas": ["emparejar", "clasificar", "arrastrar_a_zona", "construir", "entrada_numerica", "dialogo", "simulacion"],
+      "eventos_al_acertar": ["avanzar", "abrir_puerta", "recoger_objeto", "desbloquear_zona"],
+      "jugadores": {
+        "min": 1,
+        "max": 4
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["ciencias_naturales", "estudios_sociales", "ingles", "matematicas"]
+    },
+    {
+      "clave": "plataformas",
+      "nombre": "Plataformas",
+      "motor": "2d",
+      "fase": 2,
+      "como_ensena": "Las plataformas se forman con las respuestas: ordenar o construir bien crea el camino para seguir.",
+      "mecanicas": ["ordenar", "clasificar", "entrada_numerica", "construir", "seleccion"],
+      "eventos_al_acertar": ["construir_tramo", "avanzar", "recoger_objeto"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["matematicas", "lengua_literatura", "ingles"]
+    },
+    {
+      "clave": "rompecabezas",
+      "nombre": "Rompecabezas",
+      "motor": "ui",
+      "fase": 1,
+      "como_ensena": "Las piezas son partes del contenido; solo encajan cuando la relación entre ellas es correcta.",
+      "mecanicas": ["construir", "ordenar", "arrastrar_a_zona", "emparejar"],
+      "eventos_al_acertar": ["completar_pieza", "avanzar"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["matematicas", "ciencias_naturales", "estudios_sociales", "lengua_literatura"]
+    },
+    {
+      "clave": "escape_room",
+      "nombre": "Escape room",
+      "motor": "2d",
+      "fase": 1,
+      "como_ensena": "Cada cerradura de la sala se abre con el resultado de un razonamiento; las pistas salen del material del docente.",
+      "mecanicas": ["emparejar", "clasificar", "ordenar", "construir", "arrastrar_a_zona", "entrada_numerica", "entrada_texto", "simulacion"],
+      "eventos_al_acertar": ["abrir_puerta", "revelar_pista", "recoger_objeto"],
+      "jugadores": {
+        "min": 1,
+        "max": 4
+      },
+      "modalidades": ["individual", "cooperativo", "equipos"],
+      "materias_afines": ["matematicas", "fisica", "quimica", "ciencias_naturales", "lengua_literatura"]
+    },
+    {
+      "clave": "carreras",
+      "nombre": "Carreras",
+      "motor": "2d",
+      "fase": 2,
+      "como_ensena": "El impulso del vehículo depende de la racha de aciertos, no de responder rápido; fallar no elimina, frena.",
+      "mecanicas": ["entrada_numerica", "clasificar", "ordenar", "seleccion"],
+      "eventos_al_acertar": ["impulso", "avanzar"],
+      "jugadores": {
+        "min": 1,
+        "max": 6
+      },
+      "modalidades": ["individual", "competitivo", "equipos"],
+      "materias_afines": ["matematicas", "ingles", "fisica"]
+    },
+    {
+      "clave": "busqueda_tesoro",
+      "nombre": "Búsqueda del tesoro",
+      "motor": "2d",
+      "fase": 2,
+      "como_ensena": "Cada pista se descifra con un concepto y lleva al siguiente punto de un mapa o escenario.",
+      "mecanicas": ["arrastrar_a_zona", "emparejar", "entrada_texto", "entrada_numerica", "dialogo"],
+      "eventos_al_acertar": ["revelar_pista", "recoger_objeto", "desbloquear_zona"],
+      "jugadores": {
+        "min": 1,
+        "max": 4
+      },
+      "modalidades": ["individual", "cooperativo", "equipos"],
+      "materias_afines": ["estudios_sociales", "lengua_literatura", "ingles", "ciencias_naturales"]
+    },
+    {
+      "clave": "defensa_torres",
+      "nombre": "Defensa de torres",
+      "motor": "2d",
+      "fase": 3,
+      "como_ensena": "Las torres se colocan y mejoran clasificando o resolviendo bien; cada tipo de enemigo exige un concepto distinto.",
+      "mecanicas": ["clasificar", "emparejar", "entrada_numerica", "construir"],
+      "eventos_al_acertar": ["colocar_torre", "mejorar_torre"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["matematicas", "quimica", "ciencias_naturales"]
+    },
+    {
+      "clave": "simulacion",
+      "nombre": "Simulación",
+      "motor": "2d",
+      "fase": 2,
+      "como_ensena": "El estudiante manipula un modelo (movimiento, fuerzas, energía, ecosistema) y observa qué cambia hasta lograr una meta.",
+      "mecanicas": ["simulacion", "entrada_numerica", "clasificar"],
+      "eventos_al_acertar": ["avanzar", "completar_pieza"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["fisica", "ciencias_naturales", "matematicas", "quimica"]
+    },
+    {
+      "clave": "experimento_virtual",
+      "nombre": "Experimento virtual",
+      "motor": "2d",
+      "fase": 2,
+      "como_ensena": "Laboratorio con pasos, materiales y mediciones: ordenar el procedimiento, combinar y explicar el resultado.",
+      "mecanicas": ["simulacion", "ordenar", "arrastrar_a_zona", "clasificar", "construir"],
+      "eventos_al_acertar": ["completar_pieza", "avanzar"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["quimica", "ciencias_naturales", "fisica"]
+    },
+    {
+      "clave": "historia_interactiva",
+      "nombre": "Historia interactiva",
+      "motor": "ui",
+      "fase": 1,
+      "como_ensena": "Un relato avanza según decisiones que requieren comprender el texto o aplicar el concepto.",
+      "mecanicas": ["dialogo", "ordenar", "construir", "entrada_texto", "seleccion"],
+      "eventos_al_acertar": ["avanzar", "desbloquear_zona"],
+      "jugadores": {
+        "min": 1,
+        "max": 1
+      },
+      "modalidades": ["individual"],
+      "materias_afines": ["lengua_literatura", "ingles", "estudios_sociales"]
+    },
+    {
+      "clave": "asociacion",
+      "nombre": "Juego de asociación",
+      "motor": "ui",
+      "fase": 1,
+      "como_ensena": "Relacionar pares que el material presenta juntos: término y significado, causa y efecto, imagen y palabra.",
+      "mecanicas": ["emparejar", "arrastrar_a_zona"],
+      "eventos_al_acertar": ["completar_pieza", "avanzar"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["ingles", "lengua_literatura", "ciencias_naturales", "estudios_sociales"]
+    },
+    {
+      "clave": "arrastrar_soltar",
+      "nombre": "Arrastrar y soltar",
+      "motor": "ui",
+      "fase": 1,
+      "como_ensena": "Rotular diagramas del cuaderno, ubicar en mapas o completar esquemas llevando fichas a su lugar.",
+      "mecanicas": ["arrastrar_a_zona", "clasificar", "ordenar"],
+      "eventos_al_acertar": ["completar_pieza", "avanzar"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["ciencias_naturales", "estudios_sociales", "matematicas"]
+    },
+    {
+      "clave": "construccion",
+      "nombre": "Construcción de objetos",
+      "motor": "2d",
+      "fase": 1,
+      "como_ensena": "Se construye algo que solo funciona si el contenido está bien aplicado: un puente de fracciones, una molécula, una oración.",
+      "mecanicas": ["construir", "ordenar", "simulacion"],
+      "eventos_al_acertar": ["construir_tramo", "completar_pieza"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["matematicas", "quimica", "lengua_literatura", "ingles"]
+    },
+    {
+      "clave": "clasificacion",
+      "nombre": "Clasificación de elementos",
+      "motor": "ui",
+      "fase": 1,
+      "como_ensena": "Separar elementos por una propiedad que el material enseña (vertebrados e invertebrados, metales y no metales).",
+      "mecanicas": ["clasificar"],
+      "eventos_al_acertar": ["completar_pieza", "avanzar"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["ciencias_naturales", "quimica", "lengua_literatura", "matematicas"]
+    },
+    {
+      "clave": "resolucion_problemas",
+      "nombre": "Resolución de problemas",
+      "motor": "ui",
+      "fase": 2,
+      "como_ensena": "Un problema del cuaderno se resuelve por pasos: identificar datos, ordenar el procedimiento, calcular y comprobar.",
+      "mecanicas": ["entrada_numerica", "ordenar", "construir", "simulacion"],
+      "eventos_al_acertar": ["avanzar", "completar_pieza"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["matematicas", "fisica", "quimica"]
+    },
+    {
+      "clave": "memoria",
+      "nombre": "Juego de memoria",
+      "motor": "ui",
+      "fase": 1,
+      "como_ensena": "Encontrar parejas relacionadas refuerza el recuerdo de vocabulario, símbolos y definiciones.",
+      "mecanicas": ["memoria_pares"],
+      "eventos_al_acertar": ["completar_pieza"],
+      "jugadores": {
+        "min": 1,
+        "max": 4
+      },
+      "modalidades": ["individual", "competitivo", "cooperativo"],
+      "materias_afines": ["ingles", "quimica", "lengua_literatura", "ciencias_naturales"]
+    },
+    {
+      "clave": "secuencias",
+      "nombre": "Reto de secuencias",
+      "motor": "ui",
+      "fase": 1,
+      "como_ensena": "Completar o continuar una serie: patrones numéricos, pasos de un proceso, ciclos naturales, hechos en el tiempo.",
+      "mecanicas": ["ordenar", "construir", "entrada_numerica"],
+      "eventos_al_acertar": ["completar_pieza", "avanzar"],
+      "jugadores": {
+        "min": 1,
+        "max": 2
+      },
+      "modalidades": ["individual", "cooperativo"],
+      "materias_afines": ["matematicas", "ciencias_naturales", "estudios_sociales"]
+    },
+    {
+      "clave": "batalla_conocimientos",
+      "nombre": "Batalla de conocimientos",
+      "motor": "2d",
+      "fase": 3,
+      "como_ensena": "Duelo por turnos en Wiñay BATTLE: cada acción del avatar se gana resolviendo un desafío; gana quien demuestra más dominio.",
+      "mecanicas": ["emparejar", "clasificar", "ordenar", "construir", "entrada_numerica", "entrada_texto", "seleccion"],
+      "eventos_al_acertar": ["golpe_al_rival", "curar_equipo"],
+      "jugadores": {
+        "min": 2,
+        "max": 8
+      },
+      "modalidades": ["competitivo", "equipos"],
+      "materias_afines": ["matematicas", "lengua_literatura", "ciencias_naturales", "fisica", "quimica", "estudios_sociales", "ingles"]
+    }
+  ],
+  "modelos_simulacion": [
+    {
+      "clave": "fracciones_area",
+      "materia": "matematicas",
+      "variables": ["denominador", "partes_sombreadas", "valor_fraccion"],
+      "programado": true
+    },
+    {
+      "clave": "recta_numerica",
+      "materia": "matematicas",
+      "variables": ["inicio", "fin", "posicion"],
+      "programado": true
+    },
+    {
+      "clave": "balanza_ecuaciones",
+      "materia": "matematicas",
+      "variables": ["coeficiente", "termino", "lado_derecho", "incognita", "lado_izquierdo", "diferencia"],
+      "programado": true
+    },
+    {
+      "clave": "movimiento_rectilineo_uniforme",
+      "materia": "fisica",
+      "variables": ["velocidad", "tiempo", "distancia"],
+      "programado": true
+    },
+    {
+      "clave": "movimiento_acelerado",
+      "materia": "fisica",
+      "variables": ["velocidad_inicial", "aceleracion", "tiempo", "distancia", "velocidad_final"],
+      "programado": true
+    },
+    {
+      "clave": "caida_libre",
+      "materia": "fisica",
+      "variables": ["altura", "tiempo", "velocidad_final", "gravedad"],
+      "programado": true
+    },
+    {
+      "clave": "tiro_parabolico",
+      "materia": "fisica",
+      "variables": ["velocidad_inicial", "angulo", "alcance", "altura_maxima", "gravedad"],
+      "programado": true
+    },
+    {
+      "clave": "plano_inclinado",
+      "materia": "fisica",
+      "variables": ["masa", "angulo", "rozamiento", "aceleracion", "fuerza_neta", "gravedad"],
+      "programado": true
+    },
+    {
+      "clave": "energia_mecanica",
+      "materia": "fisica",
+      "variables": ["masa", "altura", "velocidad", "energia_potencial", "energia_cinetica", "energia_total", "gravedad"],
+      "programado": true
+    },
+    {
+      "clave": "circuito_simple",
+      "materia": "fisica",
+      "variables": ["voltaje", "resistencia", "corriente"],
+      "programado": true
+    },
+    {
+      "clave": "balanceo_ecuaciones",
+      "materia": "quimica",
+      "variables": ["coeficientes", "atomos_reactivos", "atomos_productos"],
+      "programado": false
+    },
+    {
+      "clave": "mezcla_ph",
+      "materia": "quimica",
+      "variables": ["volumen_acido", "volumen_base", "ph"],
+      "programado": true
+    },
+    {
+      "clave": "estados_materia",
+      "materia": "ciencias_naturales",
+      "variables": ["temperatura", "estado"],
+      "programado": true
+    },
+    {
+      "clave": "cadena_trofica",
+      "materia": "ciencias_naturales",
+      "variables": ["productores", "eficiencia", "consumidores_primarios", "consumidores_secundarios"],
+      "programado": true
+    },
+    {
+      "clave": "ciclo_agua",
+      "materia": "ciencias_naturales",
+      "variables": ["temperatura", "evaporacion", "precipitacion"],
+      "programado": false
+    }
+  ]
+}

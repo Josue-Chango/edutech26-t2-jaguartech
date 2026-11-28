@@ -1,47 +1,31 @@
-# Trabajo previo declarado
+# Trabajo previo
 
-Equipo **JaguarTech** — Track 2 — Hackathon EduTech Eight Academy by n8n (2026).
-Todo el código de Ñan fue escrito dentro de la ventana oficial
-(viernes 27, 17:00 → sábado 28, 14:00, hora de Ecuador).
+## Qué existía antes
 
-## Dataset
+Nada de código. Wiñay se empezó desde cero en este repositorio el 27 de noviembre de 2026. Lo único anterior era la especificación escrita del "Módulo 13 — Wiñay SCAN AI" (la idea, los 18 tipos de juego y las reglas que debía cumplir), que sirvió de punto de partida.
 
-- Dataset ficticio oficial provisto por la organización en
-  edutech-hackathon-2026.netlify.app/tracks: 240 estudiantes sintéticos,
-  notas, asistencia, pensiones, horarios y docentes. Dominio público (CC0).
-  Copiado en `data/` con su README. No corresponde a personas reales.
+No se reutilizó código de otros proyectos propios ni de versiones anteriores.
 
-## Materiales de preparación previos al kick-off (bocetos, sin código)
+## Qué es de terceros
 
-- Kit de preparación del equipo (documento de concepto, arquitectura como
-  boceto, esquema de base de datos como boceto, diseño nodo a nodo de los
-  flujos n8n, diseño del frontend, plan de trabajo y guion de demo),
-  elaborado el 26/11/2026 con asistencia de un agente de IA (declarado en
-  AI_USAGE.md). Contiene ideas y documentación, no código del proyecto.
-- Bocetos de diseño de micro-prácticas de refuerzo (criterios pedagógicos y
-  ejercicios de muestra), elaborados antes del kick-off como material de
-  práctica. Aportaron CRITERIOS de diseño al módulo de refuerzo (recomendar
-  por evidencia, nunca revelar la clave al estudiante, no duplicar
-  prácticas), no código ni contenido: el banco de retos se genera nuevo
-  dentro de la ventana.
-- `docs/arquitectura.png` es el boceto de arquitectura del kit de
-  preparación (26/11/2026), copiado al repositorio durante la ventana.
-- Diagrama del pipeline y decisiones de diseño (n8n como núcleo, Postgres,
-  fecha de corte de los datos NAN_AS_OF = 2025-12-19) documentados en el
-  kit y re-validados por el equipo durante la ventana.
+Todo lo demás son bibliotecas de código abierto, instaladas con npm y sin modificar. La lista completa y sus versiones están en [app/package.json](app/package.json). Las principales:
 
-## Plantillas y componentes reutilizados
+| Biblioteca | Para qué se usa |
+| --- | --- |
+| Fastify y @fastify/multipart | Servidor y subida de archivos |
+| PGlite (PostgreSQL embebido) | Base de datos en desarrollo y pruebas |
+| sharp | Preparar las imágenes y medir su legibilidad |
+| Ajv | Validar que los juegos cumplen el esquema |
+| @anthropic-ai/sdk | Llamar a Claude para leer materiales y generar juegos |
+| React y Vite | Interfaz web |
+| pdfjs-dist | Convertir PDF en imágenes en el navegador |
+| Baloo 2 y Nunito (Fontsource) | Tipografías |
 
-- Plantilla oficial de repositorio: `edutech-2026-template` (organización
-  eight-academy-hackathon).
-- [COMPLETAR si aplica: flujos importados de la librería oficial de n8n —
-  nombrar cada uno con su URL]
-- [COMPLETAR si aplica: librerías open source usadas — p. ej. React,
-  Recharts, Tailwind — y boilerplates públicos con su URL]
+## Material de referencia
 
-## Lo que NO existía antes del kick-off
+- [app/web/referencia/](app/web/referencia/) contiene una imagen de una aplicación móvil que se usó solo como referencia de estilo visual. No forma parte del producto y no se muestra en él.
+- Las ilustraciones de los juegos, el avatar y los iconos están dibujados con código (SVG y CSS) para este proyecto; no se tomaron de bancos de imágenes.
 
-- Los workflows n8n (`n8n/*.json`) y todo el código nuevo del repositorio
-  (frontend del panel, scripts de datos, configuración y README final)
-  fueron construidos, revisados y commiteados durante la ventana oficial
-  por el equipo.
+## Datos
+
+No se parte de ningún conjunto de datos previo. Ver [data/README.md](data/README.md).

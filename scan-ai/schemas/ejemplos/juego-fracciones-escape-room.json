@@ -1,0 +1,235 @@
+{
+  "version_esquema": "1.0",
+  "id": "a3c9e5f0-7d21-4b6a-8e33-5f6071829301",
+  "familia_id": "a3c9e5f0-7d21-4b6a-8e33-5f6071829300",
+  "titulo": "El laboratorio del alquimista",
+  "descripcion": "Escapa del laboratorio mezclando pociones con fracciones equivalentes y sumas de fracciones.",
+  "estado": "en_revision",
+  "origen": {
+    "material_id": "6f1d2c9a-3b47-4e0a-9c55-1a2b3c4d5e01",
+    "extraccion_id": "6f1d2c9a-3b47-4e0a-9c55-1a2b3c4d5e02",
+    "generado_por": "ia"
+  },
+  "variante": {
+    "materia": "matematicas",
+    "grado": { "etapa": "EGB", "nivel": 5 },
+    "edad_min": 9,
+    "edad_max": 10,
+    "nivel_lectura": "basico"
+  },
+  "plantilla": { "clave": "escape_room", "version": "1.0", "sugerida_por_ia": "escape_room" },
+  "configuracion": {
+    "dificultad": 2,
+    "duracion_min": 15,
+    "numero_niveles": 2,
+    "desafios_por_nivel": 3,
+    "jugadores": { "min": 1, "max": 3 },
+    "modalidad": "cooperativo",
+    "escenario": "biblioteca:escenarios/laboratorio_antiguo",
+    "personajes": [
+      { "rol": "guia", "nombre": "Maestra Quilla", "recurso": "biblioteca:personajes/alquimista_guia" }
+    ],
+    "usa_avatar_estudiante": true,
+    "recompensas": {
+      "xp_base": 120,
+      "monedas_base": 40,
+      "accesorios": ["biblioteca:accesorios/gafas_alquimista"],
+      "bono_dominio": 50
+    },
+    "accesibilidad": { "lectura_en_voz_alta": true, "sin_limite_de_tiempo": true }
+  },
+  "puntuacion": {
+    "pesos": { "precision": 0.5, "dominio": 0.35, "colaboracion": 0.1, "tiempo": 0.05 },
+    "intentos_por_desafio": 3,
+    "pistas_restan": false
+  },
+  "objetivos": [
+    { "id": "obj1", "descripcion": "Reconocer y obtener fracciones equivalentes.", "concepto_ids": ["c1"] },
+    { "id": "obj2", "descripcion": "Sumar fracciones que tienen el mismo denominador.", "concepto_ids": ["c2"] }
+  ],
+  "narrativa": {
+    "premisa": "La puerta del laboratorio se cerró sola. La Maestra Quilla dejó recetas escritas con fracciones: solo quien las entienda podrá abrir cada cerradura.",
+    "cierre": "La última cerradura cede y la luz entra al laboratorio. Las recetas ya no tienen secretos para ti."
+  },
+  "niveles": [
+    {
+      "numero": 1,
+      "titulo": "La sala de los frascos",
+      "introduccion": "Hay frascos con la misma cantidad de poción, aunque sus etiquetas se vean distintas.",
+      "objetivo_ids": ["obj1"],
+      "escena": { "recurso": "biblioteca:escenas/sala_frascos", "ambiente": "interior" },
+      "criterio_superacion": { "aciertos_min_pct": 67 },
+      "desafios": [
+        {
+          "id": "d1",
+          "mecanica": "emparejar",
+          "integracion": "intrinseca",
+          "instruccion": "Une cada frasco con el que contiene la misma cantidad de poción.",
+          "concepto_ids": ["c1"],
+          "objetivo_id": "obj1",
+          "dificultad": 1,
+          "fuente_bloques": ["p1-b2", "p1-b3"],
+          "pistas": ["Dibuja una barra y pártela en más pedazos: la parte sombreada no cambia."],
+          "explicacion": "1/2 y 2/4 ocupan la misma parte del entero; lo mismo pasa con 3/4 y 6/8, y con 1/3 y 2/6. Por eso son equivalentes.",
+          "errores_comunes": [
+            { "respuesta": "1/2 con 3/8", "confusion": "compara_solo_numeros_cercanos", "retroalimentacion": "3/8 es menos de la mitad: de 8 partes, la mitad son 4." }
+          ],
+          "evento_juego": { "al_acertar": "abrir_puerta", "al_fallar": "mostrar_pista" },
+          "validacion": { "estado": "verificado" },
+          "datos": {
+            "pares": [
+              { "id": "par1", "izquierda": { "latex": "\\frac{1}{2}" }, "derecha": { "latex": "\\frac{2}{4}" } },
+              { "id": "par2", "izquierda": { "latex": "\\frac{3}{4}" }, "derecha": { "latex": "\\frac{6}{8}" } },
+              { "id": "par3", "izquierda": { "latex": "\\frac{1}{3}" }, "derecha": { "latex": "\\frac{2}{6}" } }
+            ],
+            "distractores": [{ "latex": "\\frac{3}{8}" }]
+          }
+        },
+        {
+          "id": "d2",
+          "mecanica": "simulacion",
+          "integracion": "intrinseca",
+          "instruccion": "Llena el caldero hasta 3/4 usando la jarra dividida en octavos.",
+          "concepto_ids": ["c1"],
+          "objetivo_id": "obj1",
+          "dificultad": 2,
+          "fuente_bloques": ["p1-b3", "p1-b4"],
+          "pistas": ["Cada cuarto del caldero es igual a dos octavos de la jarra."],
+          "explicacion": "3/4 es lo mismo que 6/8: al partir cada cuarto en dos, los 3 cuartos se vuelven 6 octavos.",
+          "errores_comunes": [
+            { "respuesta": "3", "confusion": "copia_el_numerador", "retroalimentacion": "3 octavos es menos de la mitad del caldero. Los pedazos ahora son más pequeños, así que necesitas más." }
+          ],
+          "evento_juego": { "al_acertar": "revelar_pista", "al_fallar": "reintentar" },
+          "validacion": { "estado": "verificado" },
+          "datos": {
+            "modelo": "fracciones_area",
+            "parametros": [
+              { "clave": "denominador", "etiqueta": "Partes de la jarra", "inicial": 8, "controlable": false },
+              { "clave": "partes_sombreadas", "etiqueta": "Partes vertidas", "inicial": 0, "min": 0, "max": 8, "paso": 1, "controlable": true }
+            ],
+            "meta": {
+              "condiciones": [{ "variable": "valor_fraccion", "operador": "igual", "valor": 0.75, "tolerancia": 0 }],
+              "descripcion": "El caldero queda lleno hasta 3/4."
+            }
+          }
+        },
+        {
+          "id": "d3",
+          "mecanica": "entrada_numerica",
+          "integracion": "puerta",
+          "instruccion": "El candado pide el número que falta en la receta.",
+          "concepto_ids": ["c1"],
+          "objetivo_id": "obj1",
+          "dificultad": 2,
+          "fuente_bloques": ["p1-b4"],
+          "pistas": ["¿Por cuánto se multiplicó el 4 para llegar a 8? Haz lo mismo con el 3."],
+          "explicacion": "El denominador pasó de 4 a 8, es decir, se multiplicó por 2. El numerador también: 3 × 2 = 6.",
+          "errores_comunes": [
+            { "respuesta": "7", "confusion": "suma_en_lugar_de_multiplicar", "retroalimentacion": "No se suma 4 al numerador: se multiplica por el mismo número que el denominador." }
+          ],
+          "evento_juego": { "al_acertar": "abrir_puerta", "al_fallar": "reintentar" },
+          "validacion": { "estado": "verificado" },
+          "datos": {
+            "enunciado": { "latex": "\\frac{3}{4} = \\frac{\\square}{8}", "texto_alternativo": "Tres cuartos es igual a cuántos octavos" },
+            "formato": "entero",
+            "respuesta": { "valor": 6 },
+            "expresion": "3*8/4"
+          }
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "titulo": "La mesa de mezclas",
+      "introduccion": "Para la poción final hay que sumar ingredientes medidos con el mismo denominador.",
+      "objetivo_ids": ["obj1", "obj2"],
+      "escena": { "recurso": "biblioteca:escenas/mesa_mezclas", "ambiente": "interior" },
+      "criterio_superacion": { "aciertos_min_pct": 67 },
+      "desafios": [
+        {
+          "id": "d4",
+          "mecanica": "clasificar",
+          "integracion": "intrinseca",
+          "instruccion": "Guarda en el estante dorado solo las pociones que equivalen a 1/2.",
+          "concepto_ids": ["c1"],
+          "objetivo_id": "obj1",
+          "dificultad": 2,
+          "fuente_bloques": ["p1-b2"],
+          "pistas": ["Una fracción vale 1/2 cuando el numerador es la mitad del denominador."],
+          "explicacion": "2/4, 4/8 y 5/10 valen la mitad porque el numerador es la mitad del denominador. 3/5 y 2/3 son más de la mitad.",
+          "evento_juego": { "al_acertar": "recoger_objeto", "al_fallar": "mostrar_pista" },
+          "validacion": { "estado": "verificado" },
+          "datos": {
+            "categorias": [
+              { "id": "k1", "nombre": "Equivalen a 1/2" },
+              { "id": "k2", "nombre": "No equivalen a 1/2" }
+            ],
+            "elementos": [
+              { "id": "e1", "contenido": { "latex": "\\frac{2}{4}" }, "categoria_id": "k1" },
+              { "id": "e2", "contenido": { "latex": "\\frac{4}{8}" }, "categoria_id": "k1" },
+              { "id": "e3", "contenido": { "latex": "\\frac{5}{10}" }, "categoria_id": "k1" },
+              { "id": "e4", "contenido": { "latex": "\\frac{3}{5}" }, "categoria_id": "k2" },
+              { "id": "e5", "contenido": { "latex": "\\frac{2}{3}" }, "categoria_id": "k2" }
+            ]
+          }
+        },
+        {
+          "id": "d5",
+          "mecanica": "construir",
+          "integracion": "intrinseca",
+          "instruccion": "Arma la receta: ordena las fichas para formar una suma correcta.",
+          "concepto_ids": ["c2"],
+          "objetivo_id": "obj2",
+          "dificultad": 2,
+          "fuente_bloques": ["p2-b2"],
+          "pistas": ["El denominador dice de qué tamaño son los pedazos. Al sumar, ese tamaño no cambia."],
+          "explicacion": "Se suman los numeradores, 2 + 3 = 5, y se conserva el denominador 7. El resultado es 5/7.",
+          "errores_comunes": [
+            { "respuesta": "5/14", "confusion": "suma_denominadores", "retroalimentacion": "Los séptimos siguen siendo séptimos: el denominador no se suma." }
+          ],
+          "evento_juego": { "al_acertar": "revelar_pista", "al_fallar": "mostrar_pista" },
+          "validacion": { "estado": "verificado" },
+          "datos": {
+            "dominio": "ecuacion",
+            "piezas": [
+              { "id": "f1", "contenido": { "latex": "\\frac{2}{7}" } },
+              { "id": "f2", "contenido": { "texto": "+" } },
+              { "id": "f3", "contenido": { "latex": "\\frac{3}{7}" } },
+              { "id": "f4", "contenido": { "texto": "=" } },
+              { "id": "f5", "contenido": { "latex": "\\frac{5}{7}" } },
+              { "id": "f6", "contenido": { "latex": "\\frac{5}{14}" } }
+            ],
+            "soluciones": [
+              ["f1", "f2", "f3", "f4", "f5"],
+              ["f3", "f2", "f1", "f4", "f5"]
+            ],
+            "importa_el_orden": true
+          }
+        },
+        {
+          "id": "d6",
+          "mecanica": "entrada_numerica",
+          "integracion": "puerta",
+          "instruccion": "Último candado: escribe el resultado de la mezcla final.",
+          "concepto_ids": ["c2"],
+          "objetivo_id": "obj2",
+          "dificultad": 3,
+          "fuente_bloques": ["p2-b3"],
+          "pistas": ["Suma solo los números de arriba."],
+          "explicacion": "3 + 4 = 7 y el denominador 8 se conserva: 3/8 + 4/8 = 7/8.",
+          "errores_comunes": [
+            { "respuesta": "7/16", "confusion": "suma_denominadores", "retroalimentacion": "Los octavos siguen siendo octavos: el denominador no se suma." }
+          ],
+          "evento_juego": { "al_acertar": "abrir_puerta", "al_fallar": "reintentar" },
+          "validacion": { "estado": "verificado" },
+          "datos": {
+            "enunciado": { "latex": "\\frac{3}{8} + \\frac{4}{8} =", "texto_alternativo": "Tres octavos más cuatro octavos" },
+            "formato": "fraccion",
+            "respuesta": { "valor": 0.875, "numerador": 7, "denominador": 8, "acepta_equivalentes": true },
+            "expresion": "3/8+4/8"
+          }
+        }
+      ]
+    }
+  ]
+}

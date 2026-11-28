@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:winay:scan:contenido-extraido:1",
+  "title": "Contenido extraído de un material docente",
+  "description": "Resultado del análisis (OCR, manuscrito, fórmulas, diagramas) de un material subido por el docente. Es lo que el docente revisa y confirma antes de generar juegos. Regla central: lo que no se puede leer se marca como ilegible y se deja vacío; nunca se completa por suposición.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version_esquema", "material_id", "extraccion_id", "idioma", "clasificacion", "paginas", "unidades", "conceptos", "ejercicios", "objetivos_aprendizaje", "revision"],
+  "properties": {
+    "version_esquema": { "const": "1.0" },
+    "material_id": { "$ref": "#/$defs/uuid" },
+    "extraccion_id": { "$ref": "#/$defs/uuid" },
+    "idioma": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$", "description": "Idioma principal del material, por ejemplo es-EC." },
+    "clasificacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materia", "grado"],
+      "properties": {
+        "materia": {
+          "type": "object", "additionalProperties": false, "required": ["valor", "confianza"],
+          "properties": { "valor": { "$ref": "#/$defs/materia" }, "confianza": { "$ref": "#/$defs/proporcion" } }
+        },
+        "grado": {
+          "type": "object", "additionalProperties": false, "required": ["valor", "confianza"],
+          "properties": { "valor": { "$ref": "#/$defs/grado" }, "confianza": { "$ref": "#/$defs/proporcion" } }
+        },
+        "unidad_sugerida": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "paginas": {
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "#/$defs/pagina" }
+    },
+    "unidades": {
+      "type": "array",
+      "description": "Organización del contenido en unidades, temas y subtemas.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "titulo", "temas"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id_local" },
+          "titulo": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "temas": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "titulo", "bloques_fuente"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id_local" },
+                "titulo": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "subtemas": { "type": "array", "items": { "type": "string", "maxLength": 160 } },
+                "bloques_fuente": { "$ref": "#/$defs/bloques_fuente" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "conceptos": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "nombre", "bloques_fuente"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id_local" },
+          "nombre": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "definicion": { "type": "string", "maxLength": 600, "description": "Tal como aparece en el material; no se amplía con conocimiento externo." },
+          "prerrequisitos": { "type": "array", "items": { "$ref": "#/$defs/id_local" } },
+          "bloques_fuente": { "$ref": "#/$defs/bloques_fuente" }
+        }
+      }
+    },
+    "ejercicios": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "enunciado", "tipo", "bloques_fuente"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id_local" },
+          "enunciado": { "type": "string", "minLength": 1 },
+          "enunciado_latex": { "type": "string" },
+          "tipo": { "enum": ["ejercicio", "ejemplo_resuelto", "problema", "pregunta_abierta"] },
+          "concepto_ids": { "type": "array", "items": { "$ref": "#/$defs/id_local" } },
+          "solucion": {
+            "type": "object", "additionalProperties": false, "required": ["valor", "origen", "verificada"],
+            "properties": {
+              "valor": { "type": "string" },
+              "pasos": { "type": "array", "items": { "type": "string" } },
+              "origen": { "enum": ["material", "calculada"], "description": "material: la solución estaba escrita en el cuaderno. calculada: la obtuvo el sistema y debe verificarse." },
+              "verificada": { "type": "boolean", "description": "true solo si la recalculó el verificador determinista o la confirmó el docente." }
+            }
+          },
+          "bloques_fuente": { "$ref": "#/$defs/bloques_fuente" }
+        }
+      }
+    },
+    "objetivos_aprendizaje": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "descripcion", "origen", "concepto_ids"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id_local" },
+          "descripcion": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "nivel_bloom": { "enum": ["recordar", "comprender", "aplicar", "analizar", "evaluar", "crear"] },
+          "origen": { "enum": ["explicito", "inferido"], "description": "explicito: escrito en el material. inferido: propuesto por la IA; el docente lo confirma." },
+          "concepto_ids": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id_local" } }
+        }
+      }
+    },
+    "incidencias": {
+      "type": "array",
+      "description": "Avisos para el docente: páginas borrosas, fórmulas dudosas, contenido contradictorio.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["tipo", "mensaje"],
+        "properties": {
+          "tipo": { "enum": ["pagina_ilegible", "bloque_ilegible", "formula_dudosa", "diagrama_incompleto", "contenido_contradictorio", "datos_personales", "otro"] },
+          "pagina": { "type": "integer", "minimum": 1 },
+          "bloque_id": { "$ref": "#/$defs/id_bloque" },
+          "mensaje": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "revision": {
+      "type": "object", "additionalProperties": false, "required": ["estado"],
+      "properties": {
+        "estado": { "enum": ["pendiente", "confirmado", "requiere_imagen_clara"] },
+        "confirmado_por": { "$ref": "#/$defs/uuid" },
+        "confirmado_en": { "type": "string", "format": "date-time" }
+      },
+      "if": { "properties": { "estado": { "const": "confirmado" } }, "required": ["estado"] },
+      "then": { "required": ["confirmado_por", "confirmado_en"] }
+    }
+  },
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "id_local": { "type": "string", "pattern": "^[a-z]{1,4}[0-9]{1,4}$", "description": "Identificador corto dentro del documento, por ejemplo c1, ej3, obj2." },
+    "id_bloque": { "type": "string", "pattern": "^p[0-9]{1,3}-b[0-9]{1,3}$", "description": "Página y bloque, por ejemplo p2-b3." },
+    "bloques_fuente": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "description": "Bloques del material de donde sale este elemento. Garantiza que todo lo que llega al juego existe en el cuaderno.",
+      "items": { "$ref": "#/$defs/id_bloque" }
+    },
+    "proporcion": { "type": "number", "minimum": 0, "maximum": 1 },
+    "materia": { "enum": ["matematicas", "lengua_literatura", "ciencias_naturales", "fisica", "quimica", "estudios_sociales", "ingles", "biologia", "historia", "filosofia", "educacion_ciudadania", "emprendimiento", "educacion_artistica", "educacion_fisica", "informatica", "kichwa", "otra"] },
+    "grado": {
+      "type": "object", "additionalProperties": false, "required": ["etapa", "nivel"],
+      "properties": {
+        "etapa": { "enum": ["INICIAL", "EGB", "BGU"], "description": "Etapa del sistema educativo (por defecto, Ecuador). Ampliable a otros sistemas." },
+        "nivel": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+    "region": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y", "ancho", "alto"],
+      "description": "Rectángulo relativo a la página, de 0 a 1.",
+      "properties": {
+        "x": { "$ref": "#/$defs/proporcion" }, "y": { "$ref": "#/$defs/proporcion" },
+        "ancho": { "$ref": "#/$defs/proporcion" }, "alto": { "$ref": "#/$defs/proporcion" }
+      }
+    },
+    "pagina": {
+      "type": "object", "additionalProperties": false,
+      "required": ["archivo_id", "numero", "legibilidad", "estado", "bloques"],
+      "properties": {
+        "archivo_id": { "$ref": "#/$defs/uuid" },
+        "numero": { "type": "integer", "minimum": 1 },
+        "legibilidad": { "$ref": "#/$defs/proporcion" },
+        "estado": { "enum": ["legible", "parcial", "ilegible"] },
+        "motivo_ilegible": { "enum": ["borrosa", "oscura", "recortada", "inclinada", "baja_resolucion", "tachada", "reflejo", "otro"] },
+        "bloques": { "type": "array", "items": { "$ref": "#/$defs/bloque" } }
+      },
+      "if": { "properties": { "estado": { "const": "ilegible" } }, "required": ["estado"] },
+      "then": { "required": ["motivo_ilegible"] }
+    },
+    "bloque": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "tipo", "origen", "legible", "confianza", "texto"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id_bloque" },
+        "tipo": { "enum": ["titulo", "texto", "definicion", "formula", "ejercicio", "ejemplo", "diagrama", "tabla", "lista", "nota"] },
+        "origen": { "enum": ["manuscrito", "impreso", "dibujo"] },
+        "legible": { "type": "boolean" },
+        "confianza": { "$ref": "#/$defs/proporcion" },
+        "texto": { "type": ["string", "null"], "description": "Transcripción literal. null cuando el bloque no se puede leer." },
+        "latex": { "type": "string", "description": "Solo para fórmulas." },
+        "descripcion_visual": { "type": "string", "maxLength": 600, "description": "Solo para diagramas y dibujos: qué se ve, sin interpretar más allá de lo dibujado." },
+        "elementos": {
+          "type": "array",
+          "description": "Partes rotuladas de un diagrama.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["etiqueta"],
+            "properties": {
+              "etiqueta": { "type": "string", "minLength": 1 },
+              "region": { "$ref": "#/$defs/region" },
+              "relacion": { "type": "string", "description": "Relación con otro elemento, por ejemplo 'flecha hacia Hojas'." }
+            }
+          }
+        },
+        "region": { "$ref": "#/$defs/region" },
+        "correccion_docente": {
+          "type": "object", "additionalProperties": false, "required": ["texto", "por", "en"],
+          "properties": {
+            "texto": { "type": "string", "minLength": 1 },
+            "latex": { "type": "string" },
+            "por": { "$ref": "#/$defs/uuid" },
+            "en": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "if": { "properties": { "legible": { "const": false } }, "required": ["legible"] },
+      "then": { "properties": { "texto": { "type": "null" } } },
+      "else": { "properties": { "texto": { "type": "string" } } }
+    }
+  }
+}

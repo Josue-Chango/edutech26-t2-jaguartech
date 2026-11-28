@@ -1,0 +1,368 @@
+/*
+  Bandeja del psicólogo. Misma paleta que el resto (variables de tema.css y derivadas de estilos.css),
+  pero en su versión más sobria: sin degradados, sin relieve, sin dibujos. Es información sensible.
+*/
+
+.bienestar {
+  --bn-tinta: var(--ek-noche);
+  --bn-linea: color-mix(in srgb, var(--ek-texto-oscuro-suave) 32%, var(--ek-tarjeta));
+  --bn-fondo: color-mix(in srgb, var(--ek-fondo-claro) 45%, var(--ek-tarjeta));
+  min-height: 100dvh;
+  background: var(--bn-fondo);
+  color: var(--tinta);
+}
+
+.bienestar h1,
+.bienestar h2,
+.bienestar h3 {
+  font-family: var(--texto);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.bienestar h1 {
+  font-size: 1.5rem;
+}
+
+.bienestar h2 {
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.bienestar h3,
+.bn-nota label {
+  color: var(--tinta-suave);
+  font-family: var(--texto);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bn-cabecera {
+  background: var(--bn-tinta);
+  color: var(--ek-texto-claro);
+}
+
+.bn-cabecera :focus-visible {
+  outline-color: var(--ek-texto-claro);
+}
+
+.bn-cabecera-interior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  max-width: 1120px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 6px var(--borde);
+}
+
+.bn-marca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font-weight: 600;
+}
+
+.bn-marca-nombre {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.bn-pagina {
+  display: grid;
+  gap: 14px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px var(--borde) 56px;
+}
+
+.bn-pagina > .aviso {
+  margin-block: 0;
+}
+
+.bn-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.bn-quien {
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
+
+.bn-entrada {
+  max-width: 68ch;
+  color: var(--tinta-suave);
+}
+
+.bn-recuento {
+  font-weight: 700;
+}
+
+.bn-boton,
+.bn-filtro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bn-boton:hover:not(:disabled),
+.bn-filtro:hover {
+  border-color: var(--bn-tinta);
+}
+
+.bn-boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bn-boton.bn-boton-principal {
+  border-color: var(--bn-tinta);
+  background: var(--bn-tinta);
+  color: var(--ek-texto-claro);
+}
+
+.bn-boton[aria-pressed='true'],
+.bn-filtro[aria-pressed='true'] {
+  border-color: var(--bn-tinta);
+  background: var(--bn-tinta);
+  color: var(--ek-texto-claro);
+  opacity: 1;
+}
+
+.bn-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bn-filtro {
+  flex: none;
+  padding-inline: 14px 10px;
+  border-radius: var(--ek-radio-pildora);
+  white-space: nowrap;
+}
+
+.bn-filtro-cuenta {
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: var(--ek-radio-pildora);
+  background: var(--bn-fondo);
+  color: var(--tinta);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.bn-vacio {
+  max-width: 60ch;
+  padding: 20px 16px;
+  border: 1.5px dashed var(--linea-fuerte);
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+  color: var(--tinta-suave);
+}
+
+.bn-lista {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-lista:empty {
+  display: none;
+}
+
+.bn-solicitud {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--bn-linea);
+  border-left-width: 5px;
+  border-radius: var(--ek-radio-s);
+  background: var(--superficie);
+}
+
+.bn-solicitud > .aviso {
+  margin-block: 0;
+}
+
+.bn-solicitud-nueva {
+  border-left-color: var(--azul);
+}
+
+.bn-solicitud-pronto:not(.bn-solicitud-cerrada) {
+  border-left-color: var(--rojo);
+}
+
+.bn-solicitud-cerrada {
+  background: var(--bn-fondo);
+}
+
+.bn-solicitud-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.bn-aula {
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.bn-distintivos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.bn-distintivo {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--ek-radio-pildora);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.bn-distintivo-pronto {
+  background: var(--rojo);
+  color: var(--ek-texto-claro);
+}
+
+.bn-datos {
+  display: grid;
+  gap: 10px 24px;
+}
+
+.bn-datos dt {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.bn-datos dd {
+  overflow-wrap: anywhere;
+}
+
+.bn-mensaje {
+  display: grid;
+  gap: 4px;
+}
+
+.bn-mensaje-texto {
+  max-width: 72ch;
+  padding: 10px 14px;
+  border-left: 3px solid var(--bn-linea);
+  background: var(--bn-fondo);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bn-solicitud-cerrada .bn-mensaje-texto {
+  background: var(--superficie);
+}
+
+.bn-sin-mensaje {
+  color: var(--tinta-suave);
+}
+
+.bn-gestion {
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bn-linea);
+}
+
+.bn-estados,
+.bn-nota {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.bn-estados-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bn-nota-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.bn-nota-ayuda {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.bn-hecho {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--verde);
+  font-weight: 700;
+}
+
+.bn-hecho:empty {
+  display: none;
+}
+
+@media (min-width: 620px) {
+  .bn-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .bienestar h1 {
+    font-size: 1.75rem;
+  }
+
+  .bn-solicitud {
+    padding: 20px 22px;
+  }
+
+  .bn-datos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bn-gestion {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 28px;
+  }
+}

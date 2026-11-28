@@ -1,0 +1,99 @@
+/* Campana de avisos: se ve igual en las tres zonas, sobre cabeceras claras u oscuras. */
+.campana {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.campana-boton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #2b2470;
+  box-shadow: 0 3px 0 rgb(20 14 70 / 0.28), 0 6px 14px rgb(20 14 70 / 0.18);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.campana-boton:hover { transform: translateY(-1px); }
+.campana-boton:active { transform: translateY(2px); box-shadow: 0 1px 0 rgb(20 14 70 / 0.28); }
+.campana-boton:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+
+.campana-cuenta {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  border: 2px solid #fff;
+  background: #e5334b;
+  color: #fff;
+  font: 800 12px/16px 'Nunito Variable', system-ui, sans-serif;
+  text-align: center;
+}
+
+.campana-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: #1d1b3a;
+  box-shadow: 0 18px 44px rgb(20 14 70 / 0.32);
+  text-align: left;
+  font-family: 'Nunito Variable', system-ui, sans-serif;
+}
+
+.campana-titulo {
+  margin: 0 4px 10px;
+  font: 800 18px/1.2 'Baloo 2 Variable', 'Nunito Variable', system-ui, sans-serif;
+  color: #2b2470;
+}
+
+.campana-vacio { margin: 6px 4px 8px; color: #5b5a78; font-size: 15px; }
+
+.campana-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.campana-aviso {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border-left: 5px solid transparent;
+  background: #f4f3fb;
+  color: inherit;
+  text-decoration: none;
+}
+a.campana-aviso:hover { background: #eae8f8; }
+a.campana-aviso:focus-visible { outline: 3px solid #5b4be0; outline-offset: 1px; }
+.campana-aviso-nuevo { background: #ebe8ff; border-left-color: #5b4be0; }
+.campana-aviso-importante { background: #ffecee; border-left-color: #e5334b; }
+.campana-aviso-titulo { font-weight: 800; font-size: 15px; line-height: 1.25; }
+.campana-aviso-texto { font-size: 14px; line-height: 1.35; color: #3f3d5c; }
+.campana-aviso-hora { font-size: 12px; color: #6a6987; }
+
+@media (max-width: 520px) {
+  .campana-panel {
+    position: fixed;
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campana-boton { transition: none; }
+}

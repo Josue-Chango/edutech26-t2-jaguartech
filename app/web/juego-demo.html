@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e1247" />
+    <title>Motor de juego · prueba | Wiñay</title>
+    <style>
+      /* Los colores y la letra salen de tema.css, que carga el motor. */
+      body { margin: 0; min-height: 100vh; background: var(--ek-noche, #0e1247); color: var(--ek-texto-claro, #fff); font-family: var(--ek-fuente-texto, system-ui, sans-serif); }
+      .demo-marco { max-width: 900px; margin: 0 auto; padding: 12px; }
+      .demo-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-weight: 700; }
+      .demo-barra select, .demo-barra button { min-height: 44px; max-width: 100%; padding: 0 12px; border: 1.5px solid var(--ek-cristal-borde, #fff); border-radius: 12px; background: var(--ek-tarjeta, #fff); color: var(--ek-texto-oscuro, #1b1f4b); font: inherit; font-size: 16px; }
+      .demo-barra span { font-size: 14px; color: var(--ek-texto-claro-suave, #cfd6ff); }
+      .demo-resumen { margin-top: 12px; padding: 12px; overflow: auto; border-radius: 12px; background: var(--ek-tarjeta, #fff); color: var(--ek-texto-oscuro, #1b1f4b); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <script type="module" src="/src/juego/demo.tsx"></script>
+  </body>
+</html>

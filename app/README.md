@@ -1,0 +1,79 @@
+# Wiñay · aplicación (fases 0, 1 y 2 de SCAN AI)
+
+El docente sube sus materiales, revisa lo que se leyó, genera un juego, lo edita, lo prueba y lo publica en su aula; el estudiante lo juega y gana experiencia. El diseño completo y los límites conocidos están en [../docs/ARQUITECTURA.md](../docs/ARQUITECTURA.md).
+
+## Ponerla en marcha
+
+Requiere Node 24 o superior.
+
+```powershell
+npm install
+```
+
+Hacen falta dos procesos, cada uno en su terminal:
+
+```powershell
+npm run servidor:simulada
+```
+
+```powershell
+npm run web
+```
+
+Y abrir http://localhost:5191.
+
+La aplicación pide iniciar sesión. En modo de demostración, las cuentas de prueba (docente, psicóloga y estudiantes) se crean solas la primera vez, con claves aleatorias, y quedan escritas en `datos/CUENTAS-DEMO.md` (o `datos-demo/CUENTAS-DEMO.md` en la vista previa).
+
+`servidor:simulada` arranca en **modo de demostración**: no lee los materiales (devuelve siempre un cuaderno de fracciones de ejemplo) y genera los juegos por reglas, sin IA. Sirve para recorrer la aplicación sin clave, y la interfaz lo avisa.
+
+Para entrar como estudiante: pestaña "Estudiante", o http://localhost:5191/#/estudiante. La bandeja del psicólogo está en http://localhost:5191/#/bienestar (sin control de acceso: solo para demostración).
+
+Para lectura real, define la clave de la API de Claude en la variable de entorno `ANTHROPIC_API_KEY` y arranca con `npm run servidor`. Sin clave y sin modo de demostración, el botón "Analizar" queda desactivado con una explicación.
+
+## Comprobaciones
+
+```powershell
+npm run pruebas
+```
+
+```powershell
+npm run revisar
+```
+
+Las pruebas levantan el servidor completo en memoria (PostgreSQL embebido incluido) y no llaman a la IA real.
+
+## Cómo está organizado
+
+| Carpeta | Contenido |
+| --- | --- |
+| `compartido/api.ts`, `api-juegos.ts` | Contrato entre servidor e interfaz: tipos y lista de rutas |
+| `compartido/juego.ts`, `evaluar.ts`, `modelos.ts` | Forma de un juego, la función que decide si una respuesta es correcta y los modelos de simulación (los usan servidor y navegador) |
+| `servidor/` | API (Fastify), base de datos, imágenes, análisis y revisión |
+| `servidor/ia/` | Lectura de materiales: instrucciones y esquemas de la IA, cliente de Claude y modo de demostración |
+| `servidor/juegos/` | Generar (IA o reglas), validar, editar, publicar y partidas |
+| `web/src/` | Interfaz del docente; `juego/` es el motor que interpreta un juego; `estudiante/` son las pantallas de quien juega |
+| `pruebas/` | Pruebas del servidor y utilidades (`sembrar-demo.ts`, `medir-nitidez.ts`) |
+
+La base de datos es PostgreSQL. En desarrollo corre embebida (PGlite) y ejecuta el mismo `../scan-ai/db/modelo-datos.sql` que usará producción. Los datos quedan en `datos/` (o `datos-demo/` en la vista previa).
+
+## Variables de entorno
+
+| Variable | Para qué |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Clave de Claude. Nunca se guarda en el código ni llega al navegador |
+| `GROQ_API_KEY` | Clave de Groq, como alternativa a Claude. Si están las dos se usa Claude, salvo con `--ia=groq` |
+| `WINAY_GROQ_MODELO_VISION`, `WINAY_GROQ_MODELO_TEXTO` | Cambian los modelos de Groq que leen las páginas y que organizan y generan |
+| `WINAY_IA` | `simulada` fuerza el modo de demostración; `claude` usa un perfil guardado con `ant auth login` |
+| `WINAY_PUERTO_API` | Puerto del servidor (5190 por defecto) |
+| `WINAY_EMERGENCIAS` | Teléfonos que muestra la pantalla de pedir ayuda, como JSON: `[{"nombre":"Emergencias","telefono":"911"}]` |
+| `WINAY_DATOS` | Carpeta de datos |
+| `WINAY_TOKEN_INTERNO` | Secreto para las rutas `/internal` que usa n8n. Sin él, esas rutas no existen |
+| `WINAY_N8N_URL`, `WINAY_TOKEN_N8N` | Si se definen, n8n reparte los avisos y recordatorios (WF16) y, con la IA real, dirige el análisis (WF15). Ver [../n8n/README.md](../n8n/README.md) |
+
+## Lo que aún es provisional
+
+- **No hay registro ni administración de cuentas.** Hay inicio de sesión (`servidor/cuentas.ts`), pero las únicas cuentas son las de demostración; falta crear cuentas reales, recuperar contraseñas y cerrar sesiones por inactividad.
+- **La IA real se ha ejecutado con Groq** (leer una página y generar un juego), no con Claude, y no con fotos de cuadernos reales. Si Groq rechaza una petición, el motivo exacto queda en el registro del servidor.
+- **n8n:** el workflow de avisos (WF16) está ejecutado con n8n real. El de lectura con IA (WF15) solo está probado simulando sus llamadas.
+- Los umbrales de legibilidad y de avisos de calidad son valores iniciales por calibrar.
+- Los cambios de esquema van como archivos numerados en `../scan-ai/db/migraciones/` y se aplican solos al arrancar.

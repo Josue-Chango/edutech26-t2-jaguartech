@@ -1,0 +1,98 @@
+{
+  "version_esquema": "1.0",
+  "material_id": "6f1d2c9a-3b47-4e0a-9c55-1a2b3c4d5e01",
+  "extraccion_id": "6f1d2c9a-3b47-4e0a-9c55-1a2b3c4d5e02",
+  "idioma": "es-EC",
+  "clasificacion": {
+    "materia": { "valor": "matematicas", "confianza": 0.98 },
+    "grado": { "valor": { "etapa": "EGB", "nivel": 5 }, "confianza": 0.81 },
+    "unidad_sugerida": "Fracciones"
+  },
+  "paginas": [
+    {
+      "archivo_id": "6f1d2c9a-3b47-4e0a-9c55-1a2b3c4d5e11",
+      "numero": 1,
+      "legibilidad": 0.93,
+      "estado": "legible",
+      "bloques": [
+        { "id": "p1-b1", "tipo": "titulo", "origen": "manuscrito", "legible": true, "confianza": 0.97, "texto": "Fracciones equivalentes" },
+        {
+          "id": "p1-b2", "tipo": "definicion", "origen": "manuscrito", "legible": true, "confianza": 0.92,
+          "texto": "Dos fracciones son equivalentes cuando representan la misma parte del entero. Ejemplo: 1/2 = 2/4 = 4/8",
+          "latex": "\\frac{1}{2} = \\frac{2}{4} = \\frac{4}{8}"
+        },
+        {
+          "id": "p1-b3", "tipo": "diagrama", "origen": "dibujo", "legible": true, "confianza": 0.88,
+          "texto": "1/2   2/4   4/8",
+          "descripcion_visual": "Tres barras del mismo largo divididas en 2, 4 y 8 partes iguales. En cada una está sombreada la mitad.",
+          "elementos": [
+            { "etiqueta": "1/2", "region": { "x": 0.1, "y": 0.42, "ancho": 0.7, "alto": 0.06 } },
+            { "etiqueta": "2/4", "region": { "x": 0.1, "y": 0.5, "ancho": 0.7, "alto": 0.06 } },
+            { "etiqueta": "4/8", "region": { "x": 0.1, "y": 0.58, "ancho": 0.7, "alto": 0.06 } }
+          ],
+          "region": { "x": 0.08, "y": 0.4, "ancho": 0.76, "alto": 0.26 }
+        },
+        { "id": "p1-b4", "tipo": "ejercicio", "origen": "manuscrito", "legible": true, "confianza": 0.9, "texto": "Completa: 3/4 = □/8", "latex": "\\frac{3}{4} = \\frac{\\square}{8}" }
+      ]
+    },
+    {
+      "archivo_id": "6f1d2c9a-3b47-4e0a-9c55-1a2b3c4d5e12",
+      "numero": 2,
+      "legibilidad": 0.74,
+      "estado": "parcial",
+      "bloques": [
+        { "id": "p2-b1", "tipo": "titulo", "origen": "manuscrito", "legible": true, "confianza": 0.95, "texto": "Suma de fracciones con igual denominador" },
+        {
+          "id": "p2-b2", "tipo": "definicion", "origen": "manuscrito", "legible": true, "confianza": 0.91,
+          "texto": "Se suman los numeradores y se conserva el denominador. 2/7 + 3/7 = 5/7",
+          "latex": "\\frac{2}{7} + \\frac{3}{7} = \\frac{5}{7}"
+        },
+        { "id": "p2-b3", "tipo": "ejercicio", "origen": "manuscrito", "legible": true, "confianza": 0.86, "texto": "Resuelve: 1/5 + 2/5 =      3/8 + 4/8 =" },
+        { "id": "p2-b4", "tipo": "texto", "origen": "manuscrito", "legible": false, "confianza": 0.18, "texto": null }
+      ]
+    }
+  ],
+  "unidades": [
+    {
+      "id": "u1",
+      "titulo": "Fracciones",
+      "temas": [
+        { "id": "t1", "titulo": "Fracciones equivalentes", "subtemas": ["Representación con barras", "Completar el término que falta"], "bloques_fuente": ["p1-b1", "p1-b2", "p1-b3", "p1-b4"] },
+        { "id": "t2", "titulo": "Suma de fracciones con igual denominador", "bloques_fuente": ["p2-b1", "p2-b2", "p2-b3"] }
+      ]
+    }
+  ],
+  "conceptos": [
+    { "id": "c1", "nombre": "Fracciones equivalentes", "definicion": "Dos fracciones son equivalentes cuando representan la misma parte del entero.", "bloques_fuente": ["p1-b2", "p1-b3"] },
+    { "id": "c2", "nombre": "Suma de fracciones con igual denominador", "definicion": "Se suman los numeradores y se conserva el denominador.", "prerrequisitos": ["c1"], "bloques_fuente": ["p2-b2"] }
+  ],
+  "ejercicios": [
+    {
+      "id": "ej1", "enunciado": "Completa: 3/4 = □/8", "tipo": "ejercicio", "concepto_ids": ["c1"],
+      "solucion": { "valor": "6", "pasos": ["8 ÷ 4 = 2", "3 × 2 = 6"], "origen": "calculada", "verificada": true },
+      "bloques_fuente": ["p1-b4"]
+    },
+    {
+      "id": "ej2", "enunciado": "1/5 + 2/5 =", "tipo": "ejercicio", "concepto_ids": ["c2"],
+      "solucion": { "valor": "3/5", "pasos": ["1 + 2 = 3", "Se conserva el denominador 5"], "origen": "calculada", "verificada": true },
+      "bloques_fuente": ["p2-b3"]
+    },
+    {
+      "id": "ej3", "enunciado": "3/8 + 4/8 =", "tipo": "ejercicio", "concepto_ids": ["c2"],
+      "solucion": { "valor": "7/8", "pasos": ["3 + 4 = 7", "Se conserva el denominador 8"], "origen": "calculada", "verificada": true },
+      "bloques_fuente": ["p2-b3"]
+    }
+  ],
+  "objetivos_aprendizaje": [
+    { "id": "obj1", "descripcion": "Reconocer y obtener fracciones equivalentes.", "nivel_bloom": "comprender", "origen": "inferido", "concepto_ids": ["c1"] },
+    { "id": "obj2", "descripcion": "Sumar fracciones que tienen el mismo denominador.", "nivel_bloom": "aplicar", "origen": "inferido", "concepto_ids": ["c2"] }
+  ],
+  "incidencias": [
+    { "tipo": "bloque_ilegible", "pagina": 2, "bloque_id": "p2-b4", "mensaje": "No se pudo leer la última línea de la página 2. Puedes volver a fotografiarla o escribirla a mano." }
+  ],
+  "revision": {
+    "estado": "confirmado",
+    "confirmado_por": "0d8f7a61-52c3-4b9e-8a10-77c1d2e3f401",
+    "confirmado_en": "2026-11-27T15:04:00Z"
+  }
+}

@@ -1,0 +1,528 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:winay:scan:juego:1",
+  "title": "Juego de Wiñay SCAN AI",
+  "description": "Descripción completa y declarativa de un videojuego educativo. La IA produce este documento; el motor de juegos lo interpreta con plantillas y mecánicas ya programadas. No admite código, expresiones libres ni direcciones externas: solo datos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version_esquema", "id", "familia_id", "titulo", "estado", "origen", "variante", "plantilla", "configuracion", "puntuacion", "objetivos", "niveles"],
+  "properties": {
+    "version_esquema": { "const": "1.0" },
+    "id": { "$ref": "#/$defs/uuid" },
+    "familia_id": { "$ref": "#/$defs/uuid", "description": "Agrupa las versiones del mismo contenido para distintos grados." },
+    "titulo": { "type": "string", "minLength": 3, "maxLength": 80 },
+    "descripcion": { "type": "string", "maxLength": 300 },
+    "estado": { "enum": ["generando", "generacion_fallida", "en_revision", "aprobado", "publicado", "archivado"] },
+    "origen": {
+      "type": "object", "additionalProperties": false, "required": ["material_id", "extraccion_id"],
+      "properties": {
+        "material_id": { "$ref": "#/$defs/uuid" },
+        "extraccion_id": { "$ref": "#/$defs/uuid" },
+        "generado_por": { "enum": ["ia", "docente", "ia_editado_por_docente"] }
+      }
+    },
+    "variante": {
+      "type": "object", "additionalProperties": false, "required": ["materia", "grado", "edad_min", "edad_max"],
+      "properties": {
+        "materia": { "$ref": "#/$defs/materia" },
+        "grado": { "$ref": "#/$defs/grado" },
+        "edad_min": { "type": "integer", "minimum": 3, "maximum": 19 },
+        "edad_max": { "type": "integer", "minimum": 3, "maximum": 19 },
+        "nivel_lectura": { "enum": ["inicial", "basico", "intermedio", "avanzado"], "description": "Controla largo de frases, vocabulario y si las instrucciones se leen en voz alta." }
+      }
+    },
+    "plantilla": {
+      "type": "object", "additionalProperties": false, "required": ["clave", "version"],
+      "properties": {
+        "clave": { "$ref": "#/$defs/plantilla_clave" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "sugerida_por_ia": { "$ref": "#/$defs/plantilla_clave", "description": "Lo que propuso la IA, para saber si el docente la cambió." }
+      }
+    },
+    "configuracion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dificultad", "duracion_min", "numero_niveles", "desafios_por_nivel", "jugadores", "modalidad", "recompensas"],
+      "properties": {
+        "dificultad": { "$ref": "#/$defs/dificultad" },
+        "duracion_min": { "type": "integer", "minimum": 3, "maximum": 60 },
+        "numero_niveles": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "desafios_por_nivel": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "jugadores": {
+          "type": "object", "additionalProperties": false, "required": ["min", "max"],
+          "properties": { "min": { "type": "integer", "minimum": 1, "maximum": 8 }, "max": { "type": "integer", "minimum": 1, "maximum": 8 } }
+        },
+        "modalidad": { "enum": ["individual", "cooperativo", "competitivo", "equipos"] },
+        "escenario": { "$ref": "#/$defs/recurso", "description": "Escenario de la biblioteca de Wiñay WORLD." },
+        "personajes": {
+          "type": "array", "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["rol", "recurso"],
+            "properties": {
+              "rol": { "enum": ["guia", "aliado", "rival", "narrador"] },
+              "nombre": { "type": "string", "maxLength": 40 },
+              "recurso": { "$ref": "#/$defs/recurso" }
+            }
+          }
+        },
+        "usa_avatar_estudiante": { "type": "boolean", "default": true },
+        "recompensas": {
+          "type": "object", "additionalProperties": false, "required": ["xp_base", "monedas_base"],
+          "properties": {
+            "xp_base": { "type": "integer", "minimum": 0, "maximum": 1000 },
+            "monedas_base": { "type": "integer", "minimum": 0, "maximum": 500 },
+            "accesorios": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/recurso" } },
+            "bono_dominio": { "type": "integer", "minimum": 0, "maximum": 500, "description": "XP extra al dominar todos los conceptos del juego." }
+          }
+        },
+        "accesibilidad": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "lectura_en_voz_alta": { "type": "boolean" },
+            "alto_contraste": { "type": "boolean" },
+            "sin_limite_de_tiempo": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "puntuacion": {
+      "type": "object", "additionalProperties": false, "required": ["pesos", "intentos_por_desafio"],
+      "description": "Las partidas evalúan conocimiento, no velocidad: el peso del tiempo no puede superar 0.2. Los pesos deben sumar 1 (lo comprueba el validador semántico).",
+      "properties": {
+        "pesos": {
+          "type": "object", "additionalProperties": false, "required": ["precision", "dominio", "tiempo"],
+          "properties": {
+            "precision": { "type": "number", "minimum": 0.3, "maximum": 1 },
+            "dominio": { "type": "number", "minimum": 0, "maximum": 0.7, "description": "Mejora demostrada en los conceptos, incluidos los que antes fallaba." },
+            "colaboracion": { "type": "number", "minimum": 0, "maximum": 0.3 },
+            "tiempo": { "type": "number", "minimum": 0, "maximum": 0.2 }
+          }
+        },
+        "intentos_por_desafio": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "pistas_restan": { "type": "boolean", "default": false }
+      }
+    },
+    "objetivos": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "descripcion", "concepto_ids"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id_local" },
+          "descripcion": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "concepto_ids": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id_local" } }
+        }
+      }
+    },
+    "narrativa": {
+      "type": "object", "additionalProperties": false, "required": ["premisa"],
+      "properties": {
+        "premisa": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "cierre": { "type": "string", "maxLength": 400 }
+      }
+    },
+    "niveles": {
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": { "$ref": "#/$defs/nivel" }
+    },
+    "revision": {
+      "type": "object", "additionalProperties": false,
+      "description": "Huella de la revisión del docente. Ningún juego se publica sin ella.",
+      "properties": {
+        "aprobado_por": { "$ref": "#/$defs/uuid" },
+        "aprobado_en": { "type": "string", "format": "date-time" },
+        "contenido_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Huella del juego sin los campos estado y revision. Si el juego cambia tras aprobarse, la huella deja de coincidir y la aprobación se anula." },
+        "probado_por_docente": { "type": "boolean" },
+        "observaciones_pendientes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "estado": { "enum": ["aprobado", "publicado"] } }, "required": ["estado"] },
+      "then": {
+        "required": ["revision"],
+        "properties": {
+          "revision": {
+            "required": ["aprobado_por", "aprobado_en", "contenido_sha256", "observaciones_pendientes"],
+            "properties": { "observaciones_pendientes": { "const": 0 } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "id_local": { "type": "string", "pattern": "^[a-z]{1,4}[0-9]{1,4}$" },
+    "id_bloque": { "type": "string", "pattern": "^p[0-9]{1,3}-b[0-9]{1,3}$" },
+    "proporcion": { "type": "number", "minimum": 0, "maximum": 1 },
+    "dificultad": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "materia": { "enum": ["matematicas", "lengua_literatura", "ciencias_naturales", "fisica", "quimica", "estudios_sociales", "ingles", "biologia", "historia", "filosofia", "educacion_ciudadania", "emprendimiento", "educacion_artistica", "educacion_fisica", "informatica", "kichwa", "otra"] },
+    "grado": {
+      "type": "object", "additionalProperties": false, "required": ["etapa", "nivel"],
+      "properties": {
+        "etapa": { "enum": ["INICIAL", "EGB", "BGU"] },
+        "nivel": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+    "plantilla_clave": {
+      "enum": [
+        "aventura_3d", "plataformas", "rompecabezas", "escape_room", "carreras", "busqueda_tesoro",
+        "defensa_torres", "simulacion", "experimento_virtual", "historia_interactiva", "asociacion",
+        "arrastrar_soltar", "construccion", "clasificacion", "resolucion_problemas", "memoria",
+        "secuencias", "batalla_conocimientos"
+      ]
+    },
+    "mecanica_clave": {
+      "enum": ["emparejar", "clasificar", "ordenar", "arrastrar_a_zona", "construir", "entrada_numerica", "entrada_texto", "seleccion", "memoria_pares", "simulacion", "dialogo"]
+    },
+    "recurso": {
+      "type": "string",
+      "pattern": "^(biblioteca|material):[a-z0-9][a-z0-9_./-]{1,118}$",
+      "description": "Referencia a un recurso propio: 'biblioteca:' para escenarios, personajes, iconos y sonidos de Wiñay; 'material:' para recortes del material del docente. No se aceptan direcciones web."
+    },
+    "region": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y", "ancho", "alto"],
+      "properties": {
+        "x": { "$ref": "#/$defs/proporcion" }, "y": { "$ref": "#/$defs/proporcion" },
+        "ancho": { "$ref": "#/$defs/proporcion" }, "alto": { "$ref": "#/$defs/proporcion" }
+      }
+    },
+    "contenido": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "description": "Lo que muestra una ficha, carta u opción: texto, fórmula, imagen o audio.",
+      "properties": {
+        "texto": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "latex": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "imagen": { "$ref": "#/$defs/recurso" },
+        "audio": { "$ref": "#/$defs/recurso" },
+        "texto_alternativo": { "type": "string", "maxLength": 160 }
+      }
+    },
+    "expresion": {
+      "type": "string", "maxLength": 200,
+      "pattern": "^[0-9a-z_+*/().,^ -]+$",
+      "description": "Expresión aritmética que recalcula la respuesta. La evalúa un intérprete propio con lista blanca de operadores y funciones (sqrt, abs, min, max, round, pow, sin, cos, tan, pi); no es código."
+    },
+    "nivel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["numero", "titulo", "objetivo_ids", "desafios", "criterio_superacion"],
+      "properties": {
+        "numero": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "titulo": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "introduccion": { "type": "string", "maxLength": 300 },
+        "objetivo_ids": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id_local" } },
+        "escena": {
+          "type": "object", "additionalProperties": false, "required": ["recurso"],
+          "properties": {
+            "recurso": { "$ref": "#/$defs/recurso" },
+            "ambiente": { "enum": ["dia", "tarde", "noche", "interior", "subacuatico", "espacio"] }
+          }
+        },
+        "desafios": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/desafio" } },
+        "criterio_superacion": {
+          "type": "object", "additionalProperties": false, "required": ["aciertos_min_pct"],
+          "properties": { "aciertos_min_pct": { "type": "integer", "minimum": 50, "maximum": 100 } }
+        }
+      }
+    },
+    "desafio": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "mecanica", "integracion", "instruccion", "concepto_ids", "objetivo_id", "dificultad", "fuente_bloques", "explicacion", "evento_juego", "datos"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id_local" },
+        "mecanica": { "$ref": "#/$defs/mecanica_clave" },
+        "integracion": {
+          "enum": ["intrinseca", "puerta"],
+          "description": "intrinseca: resolver el desafío ES la acción del juego (las fracciones forman el puente). puerta: el desafío solo da paso a la acción. Al menos el 60 % debe ser intrínseca."
+        },
+        "instruccion": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "concepto_ids": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id_local" } },
+        "objetivo_id": { "$ref": "#/$defs/id_local" },
+        "dificultad": { "$ref": "#/$defs/dificultad" },
+        "fuente_bloques": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "description": "Bloques confirmados del material de los que sale este desafío. Sin fuente no hay desafío.",
+          "items": { "$ref": "#/$defs/id_bloque" }
+        },
+        "pistas": { "type": "array", "maxItems": 3, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+        "explicacion": { "type": "string", "minLength": 1, "maxLength": 400, "description": "Por qué la respuesta es correcta. Se muestra al terminar el desafío, acierte o no." },
+        "errores_comunes": {
+          "type": "array", "maxItems": 5,
+          "description": "Respuestas equivocadas típicas y la confusión que revelan. Alimenta el análisis de errores y el aprendizaje adaptativo.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["respuesta", "confusion", "retroalimentacion"],
+            "properties": {
+              "respuesta": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "confusion": { "type": "string", "pattern": "^[a-z0-9_]{3,60}$", "description": "Clave de la confusión, por ejemplo suma_denominadores." },
+              "retroalimentacion": { "type": "string", "minLength": 1, "maxLength": 240 }
+            }
+          }
+        },
+        "evento_juego": {
+          "type": "object", "additionalProperties": false, "required": ["al_acertar", "al_fallar"],
+          "description": "Qué pasa en el mundo del juego. Solo eventos que la plantilla ya sabe ejecutar.",
+          "properties": {
+            "al_acertar": { "enum": ["avanzar", "abrir_puerta", "construir_tramo", "colocar_torre", "mejorar_torre", "impulso", "recoger_objeto", "revelar_pista", "desbloquear_zona", "completar_pieza", "golpe_al_rival", "curar_equipo", "ninguno"] },
+            "al_fallar": { "enum": ["reintentar", "mostrar_pista", "obstaculo", "perder_escudo", "retroceder", "ninguno"] }
+          }
+        },
+        "validacion": {
+          "type": "object", "additionalProperties": false, "required": ["estado"],
+          "description": "Resultado de las comprobaciones automáticas. El docente ve los desafíos con observaciones resaltados.",
+          "properties": {
+            "estado": { "enum": ["verificado", "con_observaciones", "invalido", "corregido_por_docente"] },
+            "observaciones": { "type": "array", "items": { "type": "string", "maxLength": 240 } }
+          }
+        },
+        "datos": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "mecanica": { "const": "emparejar" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_emparejar" } } } },
+        { "if": { "properties": { "mecanica": { "const": "clasificar" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_clasificar" } } } },
+        { "if": { "properties": { "mecanica": { "const": "ordenar" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_ordenar" } } } },
+        { "if": { "properties": { "mecanica": { "const": "arrastrar_a_zona" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_arrastrar_a_zona" } } } },
+        { "if": { "properties": { "mecanica": { "const": "construir" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_construir" } } } },
+        { "if": { "properties": { "mecanica": { "const": "entrada_numerica" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_entrada_numerica" } } } },
+        { "if": { "properties": { "mecanica": { "const": "entrada_texto" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_entrada_texto" } } } },
+        { "if": { "properties": { "mecanica": { "const": "seleccion" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_seleccion" } } } },
+        { "if": { "properties": { "mecanica": { "const": "memoria_pares" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_memoria_pares" } } } },
+        { "if": { "properties": { "mecanica": { "const": "simulacion" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_simulacion" } } } },
+        { "if": { "properties": { "mecanica": { "const": "dialogo" } }, "required": ["mecanica"] }, "then": { "properties": { "datos": { "$ref": "#/$defs/datos_dialogo" } } } }
+      ]
+    },
+    "datos_emparejar": {
+      "type": "object", "additionalProperties": false, "required": ["pares"],
+      "properties": {
+        "pares": {
+          "type": "array", "minItems": 2, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "izquierda", "derecha"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id_local" },
+              "izquierda": { "$ref": "#/$defs/contenido" },
+              "derecha": { "$ref": "#/$defs/contenido" }
+            }
+          }
+        },
+        "distractores": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/contenido" } }
+      }
+    },
+    "datos_clasificar": {
+      "type": "object", "additionalProperties": false, "required": ["categorias", "elementos"],
+      "properties": {
+        "categorias": {
+          "type": "array", "minItems": 2, "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "nombre"],
+            "properties": { "id": { "$ref": "#/$defs/id_local" }, "nombre": { "type": "string", "minLength": 1, "maxLength": 60 }, "icono": { "$ref": "#/$defs/recurso" } }
+          }
+        },
+        "elementos": {
+          "type": "array", "minItems": 3, "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "contenido", "categoria_id"],
+            "properties": { "id": { "$ref": "#/$defs/id_local" }, "contenido": { "$ref": "#/$defs/contenido" }, "categoria_id": { "$ref": "#/$defs/id_local" } }
+          }
+        }
+      }
+    },
+    "datos_ordenar": {
+      "type": "object", "additionalProperties": false, "required": ["elementos", "orden_correcto"],
+      "properties": {
+        "elementos": {
+          "type": "array", "minItems": 3, "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "contenido"],
+            "properties": { "id": { "$ref": "#/$defs/id_local" }, "contenido": { "$ref": "#/$defs/contenido" } }
+          }
+        },
+        "orden_correcto": { "type": "array", "minItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/id_local" } },
+        "criterio": { "type": "string", "maxLength": 80, "description": "Por ejemplo 'de menor a mayor' o 'orden cronológico'." }
+      }
+    },
+    "datos_arrastrar_a_zona": {
+      "type": "object", "additionalProperties": false, "required": ["fondo", "zonas", "fichas"],
+      "properties": {
+        "fondo": { "$ref": "#/$defs/recurso" },
+        "zonas": {
+          "type": "array", "minItems": 2, "maxItems": 12,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "region"],
+            "properties": { "id": { "$ref": "#/$defs/id_local" }, "region": { "$ref": "#/$defs/region" }, "rotulo": { "type": "string", "maxLength": 60 } }
+          }
+        },
+        "fichas": {
+          "type": "array", "minItems": 2, "maxItems": 14,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "contenido", "zona_id"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id_local" },
+              "contenido": { "$ref": "#/$defs/contenido" },
+              "zona_id": { "anyOf": [{ "$ref": "#/$defs/id_local" }, { "type": "null" }], "description": "null para una ficha distractora que no va en ninguna zona." }
+            }
+          }
+        }
+      }
+    },
+    "datos_construir": {
+      "type": "object", "additionalProperties": false, "required": ["dominio", "piezas", "soluciones"],
+      "properties": {
+        "dominio": { "enum": ["oracion", "ecuacion", "fraccion", "molecula", "figura", "circuito", "linea_tiempo", "palabra", "procedimiento"] },
+        "piezas": {
+          "type": "array", "minItems": 2, "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "contenido"],
+            "properties": { "id": { "$ref": "#/$defs/id_local" }, "contenido": { "$ref": "#/$defs/contenido" } }
+          }
+        },
+        "soluciones": {
+          "type": "array", "minItems": 1, "maxItems": 6,
+          "description": "Cada solución es una lista de piezas. Se aceptan varias cuando hay más de una forma correcta.",
+          "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/id_local" } }
+        },
+        "importa_el_orden": { "type": "boolean", "default": true }
+      }
+    },
+    "datos_entrada_numerica": {
+      "type": "object", "additionalProperties": false, "required": ["formato", "respuesta"],
+      "properties": {
+        "enunciado": { "$ref": "#/$defs/contenido" },
+        "formato": { "enum": ["entero", "decimal", "fraccion"] },
+        "respuesta": {
+          "type": "object", "additionalProperties": false, "required": ["valor"],
+          "properties": {
+            "valor": { "type": "number" },
+            "tolerancia": { "type": "number", "minimum": 0 },
+            "numerador": { "type": "integer" },
+            "denominador": { "type": "integer", "exclusiveMinimum": 0 },
+            "acepta_equivalentes": { "type": "boolean" },
+            "unidad": { "type": "string", "maxLength": 20 }
+          }
+        },
+        "expresion": { "$ref": "#/$defs/expresion" },
+        "variables": { "type": "object", "maxProperties": 8, "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,19}$" }, "additionalProperties": { "type": "number" } }
+      },
+      "if": { "properties": { "formato": { "const": "fraccion" } }, "required": ["formato"] },
+      "then": { "properties": { "respuesta": { "required": ["valor", "numerador", "denominador"] } } }
+    },
+    "datos_entrada_texto": {
+      "type": "object", "additionalProperties": false, "required": ["respuestas_aceptadas"],
+      "properties": {
+        "enunciado": { "$ref": "#/$defs/contenido" },
+        "respuestas_aceptadas": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 1, "maxLength": 80 } },
+        "distingue_mayusculas": { "type": "boolean", "default": false },
+        "distingue_tildes": { "type": "boolean", "default": false }
+      }
+    },
+    "datos_seleccion": {
+      "type": "object", "additionalProperties": false, "required": ["opciones"],
+      "properties": {
+        "enunciado": { "$ref": "#/$defs/contenido" },
+        "opciones": {
+          "type": "array", "minItems": 2, "maxItems": 5,
+          "contains": { "type": "object", "properties": { "correcta": { "const": true } }, "required": ["correcta"] },
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "contenido", "correcta"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id_local" },
+              "contenido": { "$ref": "#/$defs/contenido" },
+              "correcta": { "type": "boolean" },
+              "retroalimentacion": { "type": "string", "maxLength": 240 }
+            }
+          }
+        }
+      }
+    },
+    "datos_memoria_pares": {
+      "type": "object", "additionalProperties": false, "required": ["pares"],
+      "properties": {
+        "pares": {
+          "type": "array", "minItems": 3, "maxItems": 12,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "a", "b"],
+            "properties": { "id": { "$ref": "#/$defs/id_local" }, "a": { "$ref": "#/$defs/contenido" }, "b": { "$ref": "#/$defs/contenido" } }
+          }
+        }
+      }
+    },
+    "datos_simulacion": {
+      "type": "object", "additionalProperties": false, "required": ["modelo", "parametros", "meta"],
+      "properties": {
+        "modelo": {
+          "enum": [
+            "fracciones_area", "recta_numerica", "balanza_ecuaciones", "movimiento_rectilineo_uniforme", "movimiento_acelerado",
+            "caida_libre", "tiro_parabolico", "plano_inclinado", "energia_mecanica", "circuito_simple",
+            "balanceo_ecuaciones", "mezcla_ph", "estados_materia", "cadena_trofica", "ciclo_agua"
+          ],
+          "description": "Modelo ya programado en el motor. La IA solo fija parámetros y metas."
+        },
+        "parametros": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["clave", "etiqueta", "inicial", "controlable"],
+            "properties": {
+              "clave": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+              "etiqueta": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "inicial": { "type": "number" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "paso": { "type": "number", "exclusiveMinimum": 0 },
+              "unidad": { "type": "string", "maxLength": 20 },
+              "controlable": { "type": "boolean", "description": "true si el estudiante puede moverlo." }
+            }
+          }
+        },
+        "meta": {
+          "type": "object", "additionalProperties": false, "required": ["condiciones"],
+          "properties": {
+            "condiciones": {
+              "type": "array", "minItems": 1, "maxItems": 4,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["variable", "operador", "valor"],
+                "properties": {
+                  "variable": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+                  "operador": { "enum": ["igual", "mayor", "menor", "mayor_igual", "menor_igual", "entre"] },
+                  "valor": { "type": "number" },
+                  "valor_max": { "type": "number", "description": "Solo con el operador 'entre'." },
+                  "tolerancia": { "type": "number", "minimum": 0 }
+                }
+              }
+            },
+            "descripcion": { "type": "string", "maxLength": 200 }
+          }
+        }
+      }
+    },
+    "datos_dialogo": {
+      "type": "object", "additionalProperties": false, "required": ["inicio", "nodos"],
+      "description": "Grafo de conversación. Los nodos se enlazan por identificador, sin anidarse.",
+      "properties": {
+        "inicio": { "$ref": "#/$defs/id_local" },
+        "nodos": {
+          "type": "array", "minItems": 2, "maxItems": 20,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "hablante", "texto"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id_local" },
+              "hablante": { "enum": ["guia", "aliado", "rival", "narrador"] },
+              "texto": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "audio": { "$ref": "#/$defs/recurso" },
+              "opciones": {
+                "type": "array", "maxItems": 4,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["id", "texto", "valoracion", "siguiente"],
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id_local" },
+                    "texto": { "type": "string", "minLength": 1, "maxLength": 200 },
+                    "valoracion": { "enum": ["correcta", "aceptable", "incorrecta"] },
+                    "retroalimentacion": { "type": "string", "maxLength": 240 },
+                    "siguiente": { "anyOf": [{ "$ref": "#/$defs/id_local" }, { "type": "null" }], "description": "null termina el diálogo." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

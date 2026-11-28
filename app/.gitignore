@@ -1,0 +1,5 @@
+node_modules/
+datos/
+datos-demo/
+dist-web/
+.env

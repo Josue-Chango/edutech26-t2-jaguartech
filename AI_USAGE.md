@@ -1,30 +1,45 @@
-# Uso de inteligencia artificial declarado
+# Uso de IA
 
-La IA se usó como herramienta, con criterio y con revisión humana en todos
-los casos. Nada de lo entregado se subió sin revisión del equipo.
+Este documento separa dos cosas: la IA que se usó para **construir** Wiñay y la IA que Wiñay **usa** cuando funciona.
 
-## Durante la preparación (antes del kick-off)
+## 1. IA usada para construir el proyecto
 
-- Agente de IA (asistente conversacional Hermes) para estructurar ideas,
-  analizar el dataset oficial y redactar los borradores del kit de
-  preparación (documentación y bocetos, sin código del proyecto).
+| Herramienta | Para qué |
+| --- | --- |
+| Claude Code (modelo Claude Fable 5.2, de Anthropic) | Diseño de la arquitectura, código del servidor y de la interfaz, pruebas, ilustraciones en SVG/CSS, workflow de n8n y documentación |
 
-## Durante el evento
+**Qué hizo la persona:** definió el producto y sus reglas (la especificación del Módulo 13), decidió el alcance de cada fase, eligió el estilo visual con una imagen de referencia, pidió las funciones (tareas, perfil del docente, seguimiento, cuenta del psicólogo, más materias) y rechazó o pidió rehacer lo que no le convencía, como el primer diseño visual.
 
-| Herramienta | Uso | Verificación humana |
-| --- | --- | --- |
-| Agente de IA (Hermes) | Redacción de la documentación del repo (README, PRIOR_WORK, AI_USAGE, data/README) y del diagrama simple de arquitectura, siguiendo el diseño que el equipo definió | El equipo revisó y ajustó cada archivo; las reglas de negocio (niveles, monedas, duelos) fueron diseñadas por el equipo |
-| [COMPLETAR: OpenAI GPT-x / Gemini] | Síntesis del Radar Semanal (WF2) — producto visible, no solo herramienta de desarrollo | El prompt fija reglas: máximo 80 palabras, citar solo las notas exactas calculadas por código; el equipo revisa las síntesis de la demo |
-| [COMPLETAR: IA o script] | Generación del banco de micro-retos (data/retos.csv) y catálogo de accesorios | El equipo revisa cada reto contra el nivel y la materia declarados; la clave de corrección nunca se envía al frontend |
+**Qué hizo la IA:** prácticamente todo el código y los textos de este repositorio se escribieron con el asistente, bajo esas indicaciones.
 
-## Límites de la IA en el producto (criterio C4)
+**Cómo se comprobó:** 133 pruebas automáticas del servidor, revisión de tipos, un validador que comprueba que esquemas, catálogo, base de datos y workflow son coherentes entre sí, y recorridos de la aplicación en el navegador. Lo que no se ha comprobado está dicho abiertamente en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
-- La IA NUNCA calcula señales, monedas, niveles ni ganadores de duelos:
-  los computa código determinista (nodos Code de n8n) sobre la base de
-  datos. La IA solo redacta textos breves con datos ya verificados.
-- El texto generado está acotado: máximo 80 palabras, citar materias y
-  notas exactas, sin diagnósticos, terminar en una acción concreta.
-- Ruta de falla: si la IA no responde o no hay API key, el aviso sale con
-  una plantilla calculada por código. El radar nunca depende solo de la IA.
-- Datos de menores: 100 % sintéticos y codificados; la IA no recibe
-  nombres completos ni datos sensibles.
+## 2. IA dentro del producto
+
+Wiñay puede usar uno de dos proveedores de IA, con las mismas instrucciones y las mismas reglas:
+
+- **Claude** (modelo `claude-opus-5-5`, API de Anthropic).
+- **Modelos abiertos servidos por Groq**: `qwen/qwen3.8-27b` para leer las imágenes y `openai/gpt-oss-120b` para organizar el contenido y generar los juegos.
+
+Con cualquiera de los dos, la IA hace tres tareas:
+
+1. **Leer** las fotos del material del docente y devolver su contenido ordenado.
+2. **Generar** un juego a partir del contenido que el docente ya confirmó.
+3. **Revisar** el juego generado antes de enseñárselo al docente.
+
+Límites que el código impone a esa IA:
+
+- **Solo produce datos.** Devuelve JSON que debe cumplir un esquema; nunca código que se ejecute.
+- **No inventa.** Lo ilegible se marca como ilegible, y cada reto del juego cita el fragmento del material del que sale.
+- **No publica.** Nada llega a los estudiantes sin que el docente lo revise y lo apruebe; la aprobación queda ligada al contenido exacto que vio.
+- **No decide sobre personas.** El seguimiento de estudiantes y los avisos al psicólogo se calculan con reglas, sin IA.
+
+Las instrucciones que recibe la IA están en `app/servidor/ia/contratos.ts` y `app/servidor/juegos/claude.ts`; la conexión con Groq, en `app/servidor/ia/groq.ts` y `app/servidor/juegos/groq.ts`.
+
+## 3. Lo que hay que saber
+
+- **La IA real se ha ejecutado una vez, con Groq:** una página de prueba sobre el ciclo del agua (texto con tipografía que imita letra a mano, no un cuaderno fotografiado) se leyó en 12 segundos y de ella salió un juego en 60 segundos; de 6 desafíos pedidos, el validador del servidor dejó pasar 3 y descartó el resto. Falta probar con fotos de cuadernos reales escritos a mano, donde estos modelos pueden leer peor. Con Claude no se ha ejecutado.
+- **Plan gratuito de Groq:** admite unas 8 000 unidades de texto por minuto. Para caber, a Groq se le envía una versión resumida del esquema del juego; los juegos con muchos niveles o tipos de reto pueden no caber o tardar.
+- **Modo de demostración:** sin clave, la aplicación usa un cuaderno de fracciones de ejemplo y arma los juegos por reglas, sin IA.
+- **Privacidad.** Con la IA activada, las fotos del material del docente se envían al proveedor elegido (Anthropic o Groq). No se envían nombres, notas ni ningún dato de estudiantes.
+- **La clave** se lee de la variable de entorno `ANTHROPIC_API_KEY` o `GROQ_API_KEY`; no está en el código ni llega al navegador.
