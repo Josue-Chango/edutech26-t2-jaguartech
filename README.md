@@ -1,79 +1,107 @@
 # Wiñay
 
-Plataforma educativa que convierte los cuadernos, libros, fichas y PDF de un docente en videojuegos que sus estudiantes juegan para aprender. Este repositorio contiene el **Módulo 13 — Wiñay SCAN AI** y la vida escolar que lo rodea.
+**Wiñay** ("crecer", en kichwa) es una plataforma educativa que convierte la foto del cuaderno, libro, ficha o PDF de un docente en un **videojuego educativo** que sus estudiantes juegan desde el celular. Incluye la vida escolar alrededor del juego: cursos, tareas, seguimiento de cada estudiante y un canal de ayuda con el psicólogo del colegio.
 
-## Qué hace
+Este repositorio contiene el **Módulo 13 — Wiñay SCAN AI** y todo lo que lo rodea.
 
-- **Docente:** sube fotos o PDF de su material, revisa lo que se leyó, genera un juego, lo edita, lo prueba y lo publica en su curso. Además lleva sus cursos, tareas con entregas y el seguimiento de cada estudiante.
-- **Estudiante:** entra con el código de su curso y un PIN, juega, gana experiencia, personaliza su avatar, entrega tareas y puede pedir ayuda.
-- **Psicólogo:** recibe los avisos de ayuda y ve el seguimiento de los estudiantes del colegio.
-- **Avisos (campana):** cada cuenta recibe los suyos. Los que dependen del reloj los reparte n8n.
+## Pruébalo
 
-Reglas que el diseño hace cumplir: la IA no inventa lo que no se lee, nada se publica sin que el docente lo revise, la IA solo produce datos (nunca código) y los juegos evalúan conocimiento, no rapidez.
+| Qué | Dónde |
+| --- | --- |
+| **Aplicación completa** (cuentas, IA, juegos, tareas) | https://winay-jade.vercel.app |
+| **Demostración sin cuenta** (juegos y app del estudiante con datos de ejemplo) | https://winay-jade.vercel.app/demo.html |
+| Código | https://github.com/Josue-Chango/edutech26-t2-jaguartech |
 
-## Ponerlo en marcha
+Para entrar a la aplicación completa:
 
-Requiere Node 24 o superior.
+- **Docente:** "Soy docente", con `docente@winay.demo`.
+- **Psicólogo:** "Soy psicólogo o psicóloga", con `psicologia@winay.demo`.
+- **Estudiante:** "Soy estudiante", código de curso `DEMO5A`, elegir a Amaru.
+
+Las contraseñas y el PIN no se publican en el repositorio: los tiene el equipo.
+
+## El problema
+
+Muchos estudiantes tienen poca motivación, les cuesta mantener la atención y se enfrentan con poca confianza a contenidos que sienten largos, abstractos o difíciles. La enseñanza tradicional suele dar la retroalimentación tarde y con actividades poco interactivas, y eso lleva a postergar, frustrarse y rendir menos.
+
+## La solución
+
+Wiñay transforma el material que el docente **ya tiene** en micro-retos jugables, con retroalimentación inmediata y seguimiento del progreso de cada estudiante.
+
+1. **El docente fotografía su cuaderno.** La IA lee la página, la ordena en conceptos, ejercicios y objetivos, y marca lo que no se lee en vez de inventarlo.
+2. **El docente revisa y confirma** el contenido.
+3. **La IA genera un juego** con ese contenido: escape room, búsqueda del tesoro, rompecabezas, carreras, simulaciones y hasta 15 tipos más.
+4. **El docente lo prueba, lo edita** (puede añadir o quitar retos) **y lo publica** en su curso. Nada llega a los estudiantes sin su aprobación.
+5. **El estudiante juega** desde el celular, gana experiencia y monedas, y la plataforma registra qué conceptos le cuestan.
+
+## Qué puede hacer cada uno
+
+- **Docente:** materiales y juegos, cursos con código y PIN para sus estudiantes, tareas con entregas y nota, seguimiento por estudiante (actividad, temas difíciles, errores frecuentes) y derivación al psicólogo.
+- **Estudiante:** juegos de su curso, misiones, avatar y tienda, tareas para entregar con fotos, y un botón para pedir ayuda.
+- **Psicólogo:** una bandeja con una tarjeta por estudiante, que reúne lo que pidió el estudiante y lo que derivó su docente, con estado y notas privadas.
+- **Avisos:** cada cuenta tiene su campana. Los avisos que dependen del reloj (recordatorios de tareas, resumen semanal, insistir si nadie abre un pedido de ayuda) los reparte **n8n**.
+
+Reglas que el sistema hace cumplir: la IA no inventa lo que no se lee, la IA solo produce datos (nunca código), nada se publica sin revisión del docente y los juegos evalúan conocimiento, no rapidez.
+
+## Cómo está hecho
+
+![Arquitectura](docs/arquitectura.png)
+
+| Parte | Tecnología |
+| --- | --- |
+| Interfaz | React 19 + Vite, pensada primero para celular |
+| Servidor | Node.js 24 + Fastify (TypeScript) |
+| Base de datos | PostgreSQL (Neon en producción; PGlite embebido en desarrollo) |
+| Fotos | Vercel Blob, privado |
+| IA | OpenCode Go con `deepseek-v4.1-flash`; Claude (Anthropic) como alternativa |
+| Automatización | n8n (flujo WF16 de avisos y recordatorios) |
+| Publicación | Vercel (también preparado para Netlify) |
+
+El detalle de cada tecnología está en [TECNOLOGIAS.md](TECNOLOGIAS.md) y el diseño completo en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+
+## Ejecutarlo en tu equipo
+
+Requiere Node.js 24 o superior.
 
 ```powershell
 cd app
-```
-
-```powershell
 npm install
+npm run servidor:simulada   # servidor en modo demostración, sin IA
+npm run web                 # interfaz en http://localhost:5191
 ```
 
-Hacen falta dos procesos, cada uno en su terminal:
+Las cuentas de prueba se crean solas y quedan escritas en `app/datos/CUENTAS-DEMO.md`. Para usar la IA real, copia `.env.example` como `.env`, pon tu clave en `OPENCODE_API_KEY` y arranca con `npm run servidor`.
 
-```powershell
-npm run servidor:simulada
-```
-
-```powershell
-npm run web
-```
-
-Y abrir http://localhost:5191. Las cuentas de prueba se crean solas y quedan escritas en `app/datos/CUENTAS-DEMO.md`.
-
-`servidor:simulada` es el **modo de demostración**: no usa IA (devuelve un cuaderno de fracciones de ejemplo y genera los juegos por reglas). Para la lectura real, copia `.env.example` como `.env`, pon una clave de IA (`ANTHROPIC_API_KEY` para Claude o `OPENCODE_API_KEY` para OpenCode Go) y arranca con `npm run servidor`.
-
-Comprobaciones (133 pruebas; no llaman a la IA real):
+Pruebas automáticas (137; no llaman a la IA real):
 
 ```powershell
 npm run pruebas
 ```
 
-## En línea
+Cómo publicar en Vercel o en Netlify: [app/README.md](app/README.md).
 
-La aplicación completa está publicada en **https://winay-demo.netlify.app**, con cuentas reales de docente, psicólogo y estudiante. En `/demo.html` hay una demostración que no pide cuenta. Cómo está montada, en [app/README.md](app/README.md).
+## Estado
 
-## Qué resuelven la IA y n8n
+- **Funciona en línea:** cuentas por rol, cursos, tareas con entregas, seguimiento, bandeja del psicólogo, avisos, subida de fotos y lectura de cuadernos con IA real.
+- **Con n8n real:** el flujo WF16 de avisos y recordatorios, probado de punta a punta.
+- **Por comprobar:** la creación de juegos con el modelo actual en producción, la lectura de cuadernos escritos a mano y el flujo WF15.
+- **Pendiente:** administración de cuentas para el colegio y la fase 3 (multijugador, batallas y mundo 3D).
 
-- **La IA** resuelve el corazón del problema: leer la foto de un cuaderno y convertirla en un juego. Sin ella, el docente tendría que escribir cada juego a mano. La IA la pone OpenCode Go (modelos GLM); Claude (Anthropic) queda como alternativa, con las mismas instrucciones y reglas. Antes se probó con Groq, retirado porque fallaba al generar juegos; con OpenCode Go falta la prueba con una clave real.
-- **n8n** se ocupa de lo que depende del tiempo y de otros canales: avisar al psicólogo cuando un estudiante pide ayuda e insistir si nadie lo abre, recordar las tareas que vencen y enviar a cada docente su resumen semanal. **Está ejecutado y comprobado** con n8n real. Detalle en [n8n/README.md](n8n/README.md).
+Los fallos encontrados en las pruebas de la primera versión y cómo se corrigieron están en [docs/Fallos_V1/Fallos por mejorar.md](docs/Fallos_V1/Fallos%20por%20mejorar.md).
 
 ## Qué hay en cada carpeta
 
 | Carpeta o archivo | Contenido |
 | --- | --- |
-| [app/](app/README.md) | La aplicación: servidor (Fastify + PostgreSQL embebido), interfaz (React) y pruebas |
-| [docs/](docs/ARQUITECTURA.md) | Diseño y arquitectura, con lo que está comprobado y los límites conocidos |
-| [n8n/](n8n/README.md) | Workflows de n8n: WF16 "Avisos y recordatorios" (en uso) y WF15 "Generador de juegos desde cuadernos" (diseñado) |
+| [app/](app/README.md) | La aplicación: servidor, interfaz, pruebas y publicación en Vercel y Netlify |
+| [docs/](docs/ARQUITECTURA.md) | Arquitectura, funcionalidades, documentación técnica, pitch y capturas |
+| [n8n/](n8n/README.md) | Flujos de n8n: WF16 "Avisos y recordatorios" (en uso) y WF15 "Generador de juegos" (diseñado) |
 | [scan-ai/](scan-ai/) | Esquemas de datos, catálogo de plantillas de juego, modelo de base de datos y validador |
-| [data/](data/README.md) | Qué datos usa el proyecto y de dónde salen |
-| [.env.example](.env.example) | Variables de entorno, sin valores reales |
-| [PRIOR_WORK.md](PRIOR_WORK.md) | Qué existía antes y qué es de terceros |
+| [data/](data/README.md) | Datos de ejemplo y de dónde salen |
+| [TECNOLOGIAS.md](TECNOLOGIAS.md) | Las tecnologías del proyecto, explicadas |
 | [AI_USAGE.md](AI_USAGE.md) | Cómo se usó la IA para construirlo y cómo la usa el producto |
-
-## Estado
-
-Construido y probado: subida y revisión de materiales, 15 plantillas de juego, simulaciones, versiones por grado, tienda y avatar, buzón de ayuda, cuentas por rol, cursos, tareas y seguimiento.
-
-Con n8n real: el workflow WF16 de avisos y recordatorios, importado y ejecutado de punta a punta.
-
-IA real: el proveedor es OpenCode Go (modelos GLM), pendiente de probar con su clave.
-
-Sin probar todavía: fotos de cuadernos reales escritos a mano, la IA con Claude (hace falta su clave) y el workflow WF15, que dirige la lectura desde n8n. Falta la administración de cuentas reales y la fase 3 (multijugador, batallas, mundo 3D). El detalle está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+| [PRIOR_WORK.md](PRIOR_WORK.md) | Qué existía antes y qué es de terceros |
+| [.env.example](.env.example) | Variables de entorno, sin valores reales |
 
 ## Licencia
 
