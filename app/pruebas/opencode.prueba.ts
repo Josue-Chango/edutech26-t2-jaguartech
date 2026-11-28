@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { leerConfig } from '../servidor/config.ts';
 import { analizadorCompatible } from '../servidor/ia/compatible.ts';
-import { MODELOS_GROQ, SERVICIO_GROQ } from '../servidor/ia/groq.ts';
+import { MODELOS_OPENCODE, servicioOpenCode, URL_OPENCODE_GO } from '../servidor/ia/opencode.ts';
 import { ErrorIA } from '../servidor/ia/tipos.ts';
 import { paginaDePrueba } from './ayudas.ts';
 
-// Groq como proveedor de IA. No se llama a Groq: un "fetch" falso hace de su API y deja ver qué se le envía.
+// OpenCode Go como proveedor de IA. No se llama a OpenCode: un "fetch" falso hace de su API y deja ver qué se le envía.
 
 const CLAVE = 'clave-falsa-de-prueba';
+const SERVICIO = servicioOpenCode();
 const config = leerConfig(['--ia=simulada'], {});
 const catalogo = JSON.parse(readFileSync(config.rutaCatalogo, 'utf8')).plantillas;
 
@@ -27,25 +28,28 @@ const error = (estado: number, cabeceras: Record<string, string> = {}) => () => 
 
 const PAGINA = { motivo_ilegible: null, contiene_datos_personales: false, bloques: [] };
 
-describe('Groq como proveedor de IA', () => {
-  test('la configuración elige Groq cuando solo hay clave de Groq, y Claude si están las dos', () => {
-    assert.equal(leerConfig([], { GROQ_API_KEY: CLAVE }).ia, 'groq');
-    assert.equal(leerConfig([], { GROQ_API_KEY: CLAVE, ANTHROPIC_API_KEY: 'otra' }).ia, 'claude');
-    assert.equal(leerConfig(['--ia=groq'], { GROQ_API_KEY: CLAVE, ANTHROPIC_API_KEY: 'otra' }).ia, 'groq');
-    assert.equal(leerConfig(['--ia=groq'], {}).ia, 'sin_configurar');
-    assert.equal(leerConfig(['--ia=simulada'], { GROQ_API_KEY: CLAVE }).ia, 'simulada');
+describe('OpenCode Go como proveedor de IA', () => {
+  test('la configuración elige OpenCode cuando hay su clave, y Claude si están las dos', () => {
+    assert.equal(leerConfig([], { OPENCODE_API_KEY: CLAVE }).ia, 'opencode');
+    assert.equal(leerConfig([], { OPENCODE_API_KEY: CLAVE, ANTHROPIC_API_KEY: 'otra' }).ia, 'claude');
+    assert.equal(leerConfig(['--ia=opencode'], { OPENCODE_API_KEY: CLAVE, ANTHROPIC_API_KEY: 'otra' }).ia, 'opencode');
+    assert.equal(leerConfig(['--ia=opencode'], {}).ia, 'sin_configurar');
+    assert.equal(leerConfig(['--ia=simulada'], { OPENCODE_API_KEY: CLAVE }).ia, 'simulada');
+    assert.equal(leerConfig([], {}).ia, 'sin_configurar', 'sin clave no hay IA');
   });
 
   test('leer una página: envía la imagen y pide JSON con el esquema del contrato', async () => {
     const api = apiFalsa([bien(PAGINA)]);
-    const r = await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, api.pedir).leerPagina(await paginaDePrueba(), 3);
+    const r = await analizadorCompatible(SERVICIO, catalogo, CLAVE, MODELOS_OPENCODE, api.pedir).leerPagina(await paginaDePrueba(), 3);
     assert.deepEqual(r.resultado, PAGINA);
-    assert.deepEqual([r.uso.modelo, r.uso.tokens_entrada, r.uso.tokens_salida], ['groq:modelo-x', 2500, 300]);
+    assert.deepEqual([r.uso.modelo, r.uso.tokens_entrada, r.uso.tokens_salida], ['opencode:modelo-x', 2500, 300]);
 
     const [p] = api.peticiones;
-    assert.equal(p!.url, 'https://api.groq.com/openai/v1/chat/completions');
+    assert.equal(p!.url, URL_OPENCODE_GO);
+    assert.equal(p!.cabeceras['user-agent'], 'winay-scan-ai/1.0');
+    assert.ok(p!.cabeceras['x-opencode-session'], 'envía un identificador de sesión, como pide OpenCode Go');
     assert.equal(p!.cabeceras.authorization, `Bearer ${CLAVE}`);
-    assert.equal(p!.cuerpo.model, MODELOS_GROQ.vision);
+    assert.equal(p!.cuerpo.model, MODELOS_OPENCODE.vision);
     assert.deepEqual(p!.cuerpo.response_format, { type: 'json_object' });
     const [sistema, usuario] = p!.cuerpo.messages;
     assert.match(sistema.content, /"motivo_ilegible"/, 'el esquema viaja en las instrucciones');
@@ -56,17 +60,17 @@ describe('Groq como proveedor de IA', () => {
 
   test('organizar el contenido usa el modelo de texto', async () => {
     const api = apiFalsa([bien({ idioma: 'es' })]);
-    await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, api.pedir).estructurar([], { titulo: 'Fracciones', materia: null, grado: null, unidad: null });
-    assert.equal(api.peticiones[0]!.cuerpo.model, MODELOS_GROQ.texto);
+    await analizadorCompatible(SERVICIO, catalogo, CLAVE, MODELOS_OPENCODE, api.pedir).estructurar([], { titulo: 'Fracciones', materia: null, grado: null, unidad: null });
+    assert.equal(api.peticiones[0]!.cuerpo.model, MODELOS_OPENCODE.texto);
   });
 
   test('si el plan pide pausa (429), espera y reintenta; si el JSON llega roto, lo pide otra vez', async () => {
     const conPausa = apiFalsa([error(429, { 'retry-after': '0.01' }), bien(PAGINA)]);
-    assert.deepEqual((await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, conPausa.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
+    assert.deepEqual((await analizadorCompatible(SERVICIO, catalogo, CLAVE, MODELOS_OPENCODE, conPausa.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
     assert.equal(conPausa.peticiones.length, 2);
 
     const roto = apiFalsa([bien('{"bloques": [ sin cerrar'), bien(PAGINA)]);
-    assert.deepEqual((await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, roto.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
+    assert.deepEqual((await analizadorCompatible(SERVICIO, catalogo, CLAVE, MODELOS_OPENCODE, roto.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
     assert.equal(roto.peticiones.length, 2);
   });
 
@@ -79,7 +83,7 @@ describe('Groq como proveedor de IA', () => {
     ];
     for (const [respuesta, esperado] of casos) {
       const api = apiFalsa([respuesta]);
-      await assert.rejects(analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, api.pedir).leerPagina(await paginaDePrueba(), 1), (e: unknown) => {
+      await assert.rejects(analizadorCompatible(SERVICIO, catalogo, CLAVE, MODELOS_OPENCODE, api.pedir).leerPagina(await paginaDePrueba(), 1), (e: unknown) => {
         assert.ok(e instanceof ErrorIA);
         assert.match(e.paraElDocente, esperado);
         assert.ok(!e.paraElDocente.includes('detalle interno'));

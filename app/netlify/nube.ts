@@ -80,15 +80,9 @@ export function preparar(peticion: Request): Promise<{ ctx: Contexto; app: Fasti
       delete entorno.ANTHROPIC_API_KEY;
       delete entorno.ANTHROPIC_AUTH_TOKEN;
     }
-    // Tolerancia a un despiste frecuente al configurar el sitio: guardar la clave de Groq en el campo del nombre
-    // de la variable en vez de en el del valor. Si no hay una GROQ_API_KEY válida pero existe una variable cuyo
-    // nombre tiene forma de clave de Groq, se usa esa.
-    if (!/^gsk_[A-Za-z0-9]{20,}$/.test(entorno.GROQ_API_KEY ?? '')) {
-      const mal_puesta = Object.keys(entorno).find((nombre) => /^gsk_[A-Za-z0-9]{20,}$/.test(nombre));
-      if (mal_puesta) entorno.GROQ_API_KEY = mal_puesta;
-      else delete entorno.GROQ_API_KEY;
-    }
-    // Lo mismo con la clave de OpenCode (empieza por "oc_sk_").
+    // Tolerancia a un despiste frecuente al configurar el sitio: guardar la clave en el campo del nombre de la
+    // variable en vez de en el del valor. Si no hay una OPENCODE_API_KEY válida pero existe una variable cuyo
+    // nombre tiene forma de clave de OpenCode (empieza por "oc_sk_"), se usa esa.
     if (!/^oc_sk_[A-Za-z0-9_-]{20,}$/.test(entorno.OPENCODE_API_KEY ?? '')) {
       const mal_puesta = Object.keys(entorno).find((nombre) => /^oc_sk_[A-Za-z0-9_-]{20,}$/.test(nombre));
       if (mal_puesta) entorno.OPENCODE_API_KEY = mal_puesta;

@@ -3,13 +3,13 @@ import { bloqueParaIA } from '../imagenes.ts';
 import { contratosDeAnalisis, type Contrato } from './contratos.ts';
 import { ErrorIA, type Analizador, type EstructuraIA, type PaginaLeida, type PropuestaIA, type Respuesta, type UsoIA } from './tipos.ts';
 
-// Cliente para servicios de IA con API compatible con la de OpenAI (chat/completions). Lo usan Groq (ia/groq.ts)
-// y OpenCode (ia/opencode.ts): mismas instrucciones y mismos esquemas que con Claude. La respuesta se pide como
+// Cliente para servicios de IA con API compatible con la de OpenAI (chat/completions). Lo usa OpenCode Go
+// (ia/opencode.ts): mismas instrucciones y mismos esquemas que con Claude. La respuesta se pide como
 // JSON y el esquema va escrito en las instrucciones; como siempre, el servidor valida después todo lo que llega.
 
 /** Un servicio de IA con API compatible con la de OpenAI. */
 export interface ServicioCompatible {
-  nombre: 'groq' | 'opencode';
+  nombre: 'opencode';
   url: string;
   /** Cabeceras propias del servicio, además de la clave. */
   cabeceras?: Record<string, string>;
@@ -61,12 +61,17 @@ const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Una petición que devuelve un objeto JSON. Espera y reintenta cuando el plan del servicio pide pausa. */
 export async function pedirJson<T>(servicio: ServicioCompatible, clave: string, p: Peticion, pedir: typeof fetch = fetch): Promise<{ json: T; uso: UsoIA }> {
-  // En un servicio "tolerante", si el modo JSON falla se pasa a pedir texto libre y se extrae el JSON.
+  // Si el modo JSON falla (el servicio rechaza la respuesta o llega texto alrededor), se pide texto libre y se extrae
+  // el objeto JSON (algunos servicios rechazan con 400 las respuestas largas que el modelo no logra cerrar).
   let modoJson = true;
+  // Los modelos gpt-oss razonan antes de responder y ese texto gasta el límite de salida: con poco razonamiento
+  // queda sitio para el JSON. Es un parámetro propio de esos modelos.
+  const razonamiento = p.modelo.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {};
   const cuerpoDe = () => JSON.stringify({
     model: p.modelo,
     max_completion_tokens: p.max_tokens,
     temperature: 0.2,
+    ...razonamiento,
     ...(modoJson ? { response_format: { type: 'json_object' } } : {}),
     messages: [
       {
@@ -78,6 +83,8 @@ export async function pedirJson<T>(servicio: ServicioCompatible, clave: string, 
     ],
   });
 
+  // Las pausas por el límite de uso por minuto se cuentan aparte de los reintentos por respuestas mal formadas.
+  let pausas = 0;
   for (let intento = 1; ; intento++) {
     let respuesta: Response;
     try {
@@ -86,7 +93,9 @@ export async function pedirJson<T>(servicio: ServicioCompatible, clave: string, 
       throw new FalloServicio('conexion', String(error));
     }
 
-    if (respuesta.status === 429 && intento < 4) {
+    if (respuesta.status === 429 && pausas < 5) {
+      pausas++;
+      intento--;
       // El plan gratuito limita los tokens por minuto: se espera lo que indique y se reintenta.
       const cabecera = respuesta.headers.get('retry-after');
       const segundos = cabecera !== null && Number.isFinite(Number(cabecera)) ? Number(cabecera) : 15;
@@ -101,12 +110,21 @@ export async function pedirJson<T>(servicio: ServicioCompatible, clave: string, 
       if (respuesta.status === 401 || respuesta.status === 403) throw new FalloServicio('clave', detalle);
       if (respuesta.status === 429) throw new FalloServicio('limite', detalle);
       if (respuesta.status === 413) throw new FalloServicio('demasiado_grande', detalle);
-      if (servicio.tolerante && respuesta.status === 400 && modoJson) {
+      if (respuesta.status === 400 && modoJson && (servicio.tolerante || /json/i.test(detalle))) {
+        // Lo que el modelo alcanzó a escribir a veces es aprovechable.
+        const borrador = datos?.error?.failed_generation;
+        if (typeof borrador === 'string') {
+          try {
+            return { json: extraerJson(borrador) as T, uso: { modelo: `${servicio.nombre}:${p.modelo}`, tokens_entrada: null, tokens_salida: null, motivo_parada: 'recuperada' } };
+          } catch {
+            // no se pudo aprovechar: se pide de nuevo sin el modo JSON
+          }
+        }
         modoJson = false;
         continue;
       }
       // A veces el modelo no logra cerrar el JSON: merece otro intento.
-      if (respuesta.status === 400 && /json/i.test(detalle) && intento < 3) continue;
+      if (respuesta.status === 400 && /json/i.test(detalle) && intento < 4) continue;
       throw new FalloServicio('otro', detalle);
     }
 
@@ -114,15 +132,15 @@ export async function pedirJson<T>(servicio: ServicioCompatible, clave: string, 
     if (eleccion?.finish_reason === 'length') throw new FalloServicio('cortada', 'La respuesta alcanzó el límite de salida.');
     try {
       const texto = String(eleccion?.message?.content ?? '');
-      const json = (servicio.tolerante ? extraerJson(texto) : JSON.parse(texto)) as T;
+      const json = (servicio.tolerante || !modoJson ? extraerJson(texto) : JSON.parse(texto)) as T;
       if (!json || typeof json !== 'object') throw new Error('no es un objeto');
       return {
         json,
         uso: { modelo: `${servicio.nombre}:${datos.model ?? p.modelo}`, tokens_entrada: datos.usage?.prompt_tokens ?? null, tokens_salida: datos.usage?.completion_tokens ?? null, motivo_parada: eleccion?.finish_reason ?? null },
       };
     } catch (error) {
-      if (servicio.tolerante) modoJson = false;
-      if (intento < 3) continue;
+      modoJson = false;
+      if (intento < 4) continue;
       throw new FalloServicio('ilegible', String(error));
     }
   }

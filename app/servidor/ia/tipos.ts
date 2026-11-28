@@ -82,7 +82,7 @@ export interface Respuesta<T> {
 }
 
 export interface Analizador {
-  nombre: 'claude' | 'groq' | 'opencode' | 'simulada';
+  nombre: 'claude' | 'opencode' | 'simulada';
   leerPagina(imagen: Buffer, numero: number): Promise<Respuesta<PaginaLeida>>;
   estructurar(bloques: BloqueParaIA[], indicaciones: Indicaciones): Promise<Respuesta<EstructuraIA>>;
   proponer(estructura: EstructuraIA, catalogo: PlantillaCatalogo[]): Promise<Respuesta<PropuestaIA>>;

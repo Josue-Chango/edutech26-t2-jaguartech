@@ -6,6 +6,7 @@ import type { Consultas, Fila, PlantillaCatalogo } from '../bd.ts';
 import type { Contexto } from '../contexto.ts';
 import { ErrorApi, datosInvalidos, estadoNoPermite, noEncontrado } from '../errores.ts';
 import { ErrorGeneracion, type Encargo, type JuegoGenerado } from './tipos.ts';
+import { repararDesafio } from './reparar.ts';
 import { fuenteDesdeDocumento, problemasDeDesafio, validarJuego } from './validador.ts';
 
 // Juegos del docente: configurar, generar (tramo B), editar, aprobar y publicar (tramo C).
@@ -198,25 +199,33 @@ export function armarJuego(ctx: Contexto, fila: Fila, encargo: Encargo, generado
   const idsObjetivo = new Set(objetivosDoc.map((o) => o.id));
   let descartados = 0;
   let numero = 0;
+  /** Motivos de descarte, para el registro del servidor (sin contenido de estudiantes). */
+  const motivos: string[] = [];
 
-  const niveles = generado.niveles.slice(0, cfg.numero_niveles).map((n, i) => {
+  const niveles = generado.niveles.slice(0, cfg.numero_niveles).flatMap((n, i) => {
     const desafios: Desafio[] = [];
     for (const crudo of (Array.isArray(n.desafios) ? n.desafios : []).slice(0, cfg.desafios_por_nivel)) {
       const d = { ...(crudo as any), id: `d${numero + 1}` } as Desafio;
       delete (d as any).validacion;
+      repararDesafio(d, encargo.plantilla.mecanicas);
       if (!Number.isInteger(d.dificultad)) d.dificultad = cfg.dificultad;
       d.dificultad = Math.min(Math.max(d.dificultad, 1), 5);
       // Un objetivo desconocido se cambia por el que corresponde a su concepto; si no hay, el desafío no vale.
       if (!idsObjetivo.has(d.objetivo_id)) d.objetivo_id = objetivosDoc.find((o) => (d.concepto_ids ?? []).some((c) => o.concepto_ids.includes(c)))?.id ?? '';
       const objetivosNivel = [d.objetivo_id];
-      if (ctx.validarDesafio(d).length || problemasDeDesafio(d, encargo.plantilla, fuente, objetivosNivel).length) {
+      // Las reglas propias solo se miran si el desafío ya tiene la forma del esquema (si no, le faltan campos).
+      const deForma = ctx.validarDesafio(d);
+      const fallos = deForma.length ? deForma : problemasDeDesafio(d, encargo.plantilla, fuente, objetivosNivel);
+      if (fallos.length) {
         descartados++;
+        motivos.push(`${(d as any).mecanica ?? '?'}: ${fallos.slice(0, 2).join('; ')}`.slice(0, 200));
         continue;
       }
       numero++;
       desafios.push(d);
     }
-    if (!desafios.length) throw new ErrorGeneracion('No se pudo armar un nivel con desafíos válidos a partir de este contenido. Genera de nuevo o elige otro tipo de juego.');
+    // Un nivel sin ningún desafío válido se deja fuera; el juego sigue con los demás niveles.
+    if (!desafios.length) return [];
     const objetivo_ids = [...new Set([...(Array.isArray(n.objetivo_ids) ? n.objetivo_ids.filter((id) => idsObjetivo.has(id)) : []), ...desafios.map((d) => d.objetivo_id)])];
     return {
       numero: i + 1,
@@ -227,7 +236,10 @@ export function armarJuego(ctx: Contexto, fila: Fila, encargo: Encargo, generado
       criterio_superacion: { aciertos_min_pct: 60 },
     };
   });
-  if (!niveles.length) throw new ErrorGeneracion('El generador no devolvió ningún nivel.');
+  if (motivos.length) console.warn(`[winay] desafíos descartados (${descartados}): ${motivos.slice(0, 6).join(' | ')}`);
+  if (!niveles.length) throw new ErrorGeneracion('No se pudo armar un nivel con desafíos válidos a partir de este contenido. Genera de nuevo o elige otro tipo de juego.');
+  // Si se dejó fuera un nivel, los que quedan se numeran seguidos.
+  niveles.forEach((nivel, i) => { nivel.numero = i + 1; });
 
   const usados = new Set(niveles.flatMap((n) => n.objetivo_ids));
   const edades = edadesDe(cfg.grado);

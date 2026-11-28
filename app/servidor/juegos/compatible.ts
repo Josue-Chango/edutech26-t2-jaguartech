@@ -2,7 +2,7 @@ import { FalloServicio, pedirJson, type ServicioCompatible } from '../ia/compati
 import { generadorCon, type PedirIA } from './claude.ts';
 import { ErrorGeneracion, type Generador } from './tipos.ts';
 
-// Generación con un servicio de API compatible con la de OpenAI (Groq, OpenCode). Usa exactamente el mismo plan,
+// Generación con un servicio de API compatible con la de OpenAI (OpenCode Go). Usa exactamente el mismo plan,
 // las mismas instrucciones y los mismos esquemas que con Claude; solo cambia a quién se le pide.
 
 const MENSAJES: Record<FalloServicio['tipo'], string> = {
@@ -18,7 +18,7 @@ const MENSAJES: Record<FalloServicio['tipo'], string> = {
 export function generadorCompatible(servicio: ServicioCompatible, rutaEsquemaJuego: string, clave: string, modelo: string, pedir: typeof fetch = fetch): Generador {
   const pedirIA: PedirIA = async <T>(instrucciones: string, esquema: unknown, contenido: string): Promise<T> => {
     try {
-      return (await pedirJson<T>(servicio, clave, { modelo, instrucciones, esquema, contenido, max_tokens: servicio.nombre === 'groq' ? 6000 : 12000 }, pedir)).json;
+      return (await pedirJson<T>(servicio, clave, { modelo, instrucciones, esquema, contenido, max_tokens: 12000 }, pedir)).json;
     } catch (error) {
       throw new ErrorGeneracion(error instanceof FalloServicio ? MENSAJES[error.tipo] : 'Falló la comunicación con la IA. Genera de nuevo.', error);
     }

@@ -8,7 +8,6 @@ import type { Motor } from './bd-nube.ts';
 import type { Config } from './config.ts';
 import { analizadorClaude } from './ia/claude.ts';
 import { analizadorCompatible } from './ia/compatible.ts';
-import { MODELOS_GROQ, SERVICIO_GROQ } from './ia/groq.ts';
 import { MODELOS_OPENCODE, servicioOpenCode } from './ia/opencode.ts';
 import { analizadorSimulado } from './ia/simulada.ts';
 import type { Analizador } from './ia/tipos.ts';
@@ -58,7 +57,6 @@ export async function crearContexto(
   const bd = await abrirBD({ dir: config.dirDatos, rutaSql: config.rutaSql, dirMigraciones: config.dirMigraciones, catalogo, ...(opciones.motor ? { motor: opciones.motor } : {}) });
   const almacen = opciones.almacen ?? (config.dirDatos ? almacenLocal(path.join(config.dirDatos, 'archivos')) : almacenEnMemoria());
 
-  const modelosGroq = { vision: config.groq.modeloVision ?? MODELOS_GROQ.vision, texto: config.groq.modeloTexto ?? MODELOS_GROQ.texto };
 
   const modelosOpenCode = { vision: config.opencode.modeloVision ?? MODELOS_OPENCODE.vision, texto: config.opencode.modeloTexto ?? MODELOS_OPENCODE.texto };
   const opencode = servicioOpenCode(config.opencode.url ?? undefined);
@@ -67,14 +65,12 @@ export async function crearContexto(
   if (opciones.analizador !== undefined) analizador = opciones.analizador;
   else if (config.ia === 'simulada') analizador = analizadorSimulado(config.rutaEjemploContenido);
   else if (config.ia === 'claude') analizador = analizadorClaude(catalogo.plantillas);
-  else if (config.ia === 'groq') analizador = analizadorCompatible(SERVICIO_GROQ, catalogo.plantillas, config.groq.clave!, modelosGroq);
   else if (config.ia === 'opencode') analizador = analizadorCompatible(opencode, catalogo.plantillas, config.opencode.clave!, modelosOpenCode);
 
   let generador: Generador | null = null;
   if (opciones.generador !== undefined) generador = opciones.generador;
   else if (config.ia === 'simulada') generador = generadorPorReglas();
   else if (config.ia === 'claude') generador = generadorClaude(config.rutaEsquemaJuego);
-  else if (config.ia === 'groq') generador = generadorCompatible(SERVICIO_GROQ, config.rutaEsquemaJuego, config.groq.clave!, modelosGroq.texto);
   else if (config.ia === 'opencode') generador = generadorCompatible(opencode, config.rutaEsquemaJuego, config.opencode.clave!, modelosOpenCode.texto);
 
   const ajv = new Ajv2020({ allErrors: true, strict: false });

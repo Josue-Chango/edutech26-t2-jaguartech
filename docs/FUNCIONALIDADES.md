@@ -33,7 +33,7 @@ Lista de las funcionalidades principales del sistema y, como máximo, sus sub-fu
 ## 5. Generador de videojuegos
 
 - **Configurar:** la IA sugiere hasta tres modalidades; el docente elige dificultad, duración, niveles y recompensas.
-- **Generar:** con IA real (Claude o Groq) o por reglas en modo demostración; 15 plantillas × 11 mecánicas.
+- **Generar:** con IA real (OpenCode Go o Claude) o por reglas en modo demostración; 15 plantillas × 11 mecánicas.
 - **Simulaciones:** 13 modelos programados (física, química, fracciones…); la IA fija parámetros y meta.
 - **Versiones por grado:** variantes del mismo juego adaptadas por edad, agrupadas por familia.
 - **Generación adaptada:** usa las confusiones frecuentes del aula para dedicarles más desafíos.

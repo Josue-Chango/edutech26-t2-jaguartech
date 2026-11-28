@@ -40,7 +40,7 @@ export interface Revision {
 
 export interface Generador {
   /** 'reglas' es el modo de demostración: arma el juego con reglas fijas, sin IA. */
-  nombre: 'claude' | 'groq' | 'opencode' | 'reglas';
+  nombre: 'claude' | 'opencode' | 'reglas';
   generar(encargo: Encargo): Promise<JuegoGenerado>;
   /** Segunda pasada: comprueba cada desafío contra el material. Puede devolver menos elementos que desafíos. */
   revisar(desafios: Desafio[], encargo: Encargo): Promise<Revision[]>;

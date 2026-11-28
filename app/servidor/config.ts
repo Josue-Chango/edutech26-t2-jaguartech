@@ -4,15 +4,13 @@ import { fileURLToPath } from 'node:url';
 const RAIZ_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAIZ_DISENO_LOCAL = path.resolve(RAIZ_APP, '..', 'scan-ai');
 
-export type ModoIA = 'claude' | 'groq' | 'opencode' | 'simulada' | 'sin_configurar';
+export type ModoIA = 'claude' | 'opencode' | 'simulada' | 'sin_configurar';
 
 export interface Config {
   puerto: number;
   /** Carpeta de datos (base de datos y archivos). null = todo en memoria, para las pruebas. */
   dirDatos: string | null;
   ia: ModoIA;
-  /** Clave y modelos de Groq, cuando la IA es 'groq'. */
-  groq: { clave: string | null; modeloVision: string | null; modeloTexto: string | null };
   /** Clave, modelos y dirección de OpenCode, cuando la IA es 'opencode'. */
   opencode: { clave: string | null; modeloVision: string | null; modeloTexto: string | null; url: string | null };
   /** true solo en las pruebas automáticas antiguas: sin inicio de sesión, todo ocurre como los usuarios de demostración. */
@@ -55,17 +53,14 @@ export function leerConfig(argv: string[] = process.argv.slice(2), env: NodeJS.P
   let ia: ModoIA = 'sin_configurar';
   if (pedida === 'simulada') ia = 'simulada';
   // "claude" a propósito permite usar un perfil guardado con `ant auth login`, sin variable de entorno.
-  else if (pedida === 'groq') ia = env.GROQ_API_KEY ? 'groq' : 'sin_configurar';
   else if (pedida === 'opencode') ia = env.OPENCODE_API_KEY ? 'opencode' : 'sin_configurar';
   else if (pedida === 'claude' || env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN) ia = 'claude';
   else if (env.OPENCODE_API_KEY) ia = 'opencode';
-  else if (env.GROQ_API_KEY) ia = 'groq';
 
   return {
     puerto: Number(opcion('puerto') ?? env.WINAY_PUERTO_API ?? 5190),
     dirDatos: opcion('datos') ?? env.WINAY_DATOS ?? path.join(RAIZ_APP, 'datos'),
     ia,
-    groq: { clave: env.GROQ_API_KEY || null, modeloVision: env.WINAY_GROQ_MODELO_VISION || null, modeloTexto: env.WINAY_GROQ_MODELO_TEXTO || null },
     opencode: { clave: env.OPENCODE_API_KEY || null, modeloVision: env.WINAY_OPENCODE_MODELO_VISION || null, modeloTexto: env.WINAY_OPENCODE_MODELO_TEXTO || null, url: env.WINAY_OPENCODE_URL || null },
     sinCuentas: argv.includes('--sin-cuentas'),
     tokenInterno: opcion('token-interno') ?? (env.WINAY_TOKEN_INTERNO || null),

@@ -35,7 +35,7 @@ npm run web
 
 Y abrir http://localhost:5191. Las cuentas de prueba se crean solas y quedan escritas en `app/datos/CUENTAS-DEMO.md`.
 
-`servidor:simulada` es el **modo de demostración**: no usa IA (devuelve un cuaderno de fracciones de ejemplo y genera los juegos por reglas). Para la lectura real, copia `.env.example` como `.env`, pon una clave de IA (`ANTHROPIC_API_KEY` para Claude o `GROQ_API_KEY` para Groq) y arranca con `npm run servidor`.
+`servidor:simulada` es el **modo de demostración**: no usa IA (devuelve un cuaderno de fracciones de ejemplo y genera los juegos por reglas). Para la lectura real, copia `.env.example` como `.env`, pon una clave de IA (`ANTHROPIC_API_KEY` para Claude o `OPENCODE_API_KEY` para OpenCode Go) y arranca con `npm run servidor`.
 
 Comprobaciones (133 pruebas; no llaman a la IA real):
 
@@ -49,7 +49,7 @@ La aplicación completa está publicada en **https://winay-demo.netlify.app**, c
 
 ## Qué resuelven la IA y n8n
 
-- **La IA** resuelve el corazón del problema: leer la foto de un cuaderno y convertirla en un juego. Sin ella, el docente tendría que escribir cada juego a mano. Funciona con dos proveedores, con las mismas instrucciones y las mismas reglas: Claude (Anthropic) o modelos abiertos servidos por Groq. **Ejecutada de verdad con Groq**: una página de prueba sobre el ciclo del agua (texto con tipografía que imita letra a mano, no un cuaderno fotografiado) se leyó en 12 segundos y de ella salió un juego en 60 segundos; de 6 desafíos pedidos, el validador del servidor dejó pasar 3 y descartó el resto. Con Claude no se ha ejecutado, y falta probar con fotos de cuadernos reales.
+- **La IA** resuelve el corazón del problema: leer la foto de un cuaderno y convertirla en un juego. Sin ella, el docente tendría que escribir cada juego a mano. La IA la pone OpenCode Go (modelos GLM); Claude (Anthropic) queda como alternativa, con las mismas instrucciones y reglas. Antes se probó con Groq, retirado porque fallaba al generar juegos; con OpenCode Go falta la prueba con una clave real.
 - **n8n** se ocupa de lo que depende del tiempo y de otros canales: avisar al psicólogo cuando un estudiante pide ayuda e insistir si nadie lo abre, recordar las tareas que vencen y enviar a cada docente su resumen semanal. **Está ejecutado y comprobado** con n8n real. Detalle en [n8n/README.md](n8n/README.md).
 
 ## Qué hay en cada carpeta
@@ -71,7 +71,7 @@ Construido y probado: subida y revisión de materiales, 15 plantillas de juego, 
 
 Con n8n real: el workflow WF16 de avisos y recordatorios, importado y ejecutado de punta a punta.
 
-Con IA real (Groq): leer una página y generar un juego, de punta a punta.
+IA real: el proveedor es OpenCode Go (modelos GLM), pendiente de probar con su clave.
 
 Sin probar todavía: fotos de cuadernos reales escritos a mano, la IA con Claude (hace falta su clave) y el workflow WF15, que dirige la lectura desde n8n. Falta la administración de cuentas reales y la fase 3 (multijugador, batallas, mundo 3D). El detalle está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 

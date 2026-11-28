@@ -61,9 +61,7 @@ La base de datos es PostgreSQL. En desarrollo corre embebida (PGlite) y ejecuta 
 | Variable | Para qué |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Clave de Claude. Nunca se guarda en el código ni llega al navegador |
-| `OPENCODE_API_KEY` | Clave de OpenCode Go (modelos GLM). Sin probar aún con una clave real |
-| `GROQ_API_KEY` | Clave de Groq. Si hay varias claves se usa Claude, luego OpenCode y luego Groq, salvo que se elija con `--ia=` o `WINAY_IA` |
-| `WINAY_GROQ_MODELO_VISION`, `WINAY_GROQ_MODELO_TEXTO` | Cambian los modelos de Groq que leen las páginas y que organizan y generan |
+| `OPENCODE_API_KEY` | Clave de OpenCode Go (modelos GLM): la IA que lee y genera. Si también hay `ANTHROPIC_API_KEY`, se usa Claude salvo que se elija con `--ia=` o `WINAY_IA` |
 | `WINAY_IA` | `simulada` fuerza el modo de demostración; `claude` usa un perfil guardado con `ant auth login` |
 | `WINAY_PUERTO_API` | Puerto del servidor (5190 por defecto) |
 | `WINAY_EMERGENCIAS` | Teléfonos que muestra la pantalla de pedir ayuda, como JSON: `[{"nombre":"Emergencias","telefono":"911"}]` |
@@ -85,14 +83,14 @@ La aplicación completa está en https://winay-demo.netlify.app. Allí el mismo 
 
 Para publicar de nuevo: `npx netlify-cli deploy --prod` dentro de `app/`. El comando `npm run construir:netlify` prepara los recursos, empaqueta las funciones y compila la interfaz.
 
-Variables en Netlify (Project configuration → Environment variables): `GROQ_API_KEY` (la clave de la IA; sin ella el botón "Analizar" queda desactivado), `WINAY_IA=groq`, y `WINAY_CUENTAS_INICIALES`, que lleva las huellas de las primeras cuentas (las genera `node netlify/crear-cuentas.ts`, que deja las claves en `CUENTAS-NETLIFY.md`, fuera del repositorio).
+Variables en Netlify (Project configuration → Environment variables): `OPENCODE_API_KEY` (la clave de la IA; sin ella el botón "Analizar" queda desactivado), `WINAY_IA=opencode`, y `WINAY_CUENTAS_INICIALES`, que lleva las huellas de las primeras cuentas (las genera `node netlify/crear-cuentas.ts`, que deja las claves en `CUENTAS-NETLIFY.md`, fuera del repositorio).
 
 En `/demo.html` sigue la demostración sin cuenta, con datos inventados.
 
 ## Lo que aún es provisional
 
 - **No hay registro ni administración de cuentas.** Hay inicio de sesión (`servidor/cuentas.ts`), pero las únicas cuentas son las de demostración; falta crear cuentas reales, recuperar contraseñas y cerrar sesiones por inactividad.
-- **La IA real se ha ejecutado con Groq** (leer una página y generar un juego), no con Claude, y no con fotos de cuadernos reales. Si Groq rechaza una petición, el motivo exacto queda en el registro del servidor.
+- **La IA real (OpenCode Go) falta probarla con una clave real.** Antes se usó Groq, retirado porque fallaba al generar juegos. Si el servicio rechaza una petición, el motivo exacto queda en el registro del servidor.
 - **n8n:** el workflow de avisos (WF16) está ejecutado con n8n real. El de lectura con IA (WF15) solo está probado simulando sus llamadas.
 - Los umbrales de legibilidad y de avisos de calidad son valores iniciales por calibrar.
 - Los cambios de esquema van como archivos numerados en `../scan-ai/db/migraciones/` y se aplican solos al arrancar.

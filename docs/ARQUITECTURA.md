@@ -398,7 +398,7 @@ Una plantilla solo se ofrece al docente y a la IA cuando está programada (`plan
 
 **Sin comprobar todavía**
 
-- La IA real se ha ejecutado solo con Groq (modelos abiertos; `servidor/ia/groq.ts`): una página de prueba sobre el ciclo del agua (texto con tipografía que imita letra a mano, no un cuaderno fotografiado) se leyó en 12 segundos y de ella salió un juego en 60 segundos; de 6 desafíos pedidos, el validador del servidor dejó pasar 3 y descartó el resto. El cliente de Claude compila contra el SDK oficial pero no se ha ejecutado. La calidad de lectura de manuscritos y los umbrales de legibilidad hay que medirlos con cuadernos reales.
+- La IA real se probó primero con Groq (leía bien, pero fallaba al generar juegos largos) y se retiró. El proveedor actual es OpenCode Go (`servidor/ia/opencode.ts`), pendiente de probar con una clave real. El cliente de Claude compila contra el SDK oficial pero no se ha ejecutado.
 - El workflow WF15 no se ha importado ni ejecutado en n8n; las versiones de nodo usadas pueden pedir un ajuste menor según la versión instalada. (WF16 sí: importado y ejecutado de punta a punta en n8n 2.49, con 6 pruebas automáticas que hacen de n8n. Sus disparadores de reloj no se han esperado; se lanzaron por su webhook. El envío por correo está sin configurar.)
 - No hay inicio de sesión: la fase 0 funciona con un único docente de demostración.
 - La base de datos se ha probado embebida, no contra un servidor PostgreSQL aparte.

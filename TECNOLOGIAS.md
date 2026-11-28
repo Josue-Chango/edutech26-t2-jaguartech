@@ -16,7 +16,7 @@ flowchart LR
   W -->|/api| S[Servidor<br/>Node + Fastify]
   S --> B[(Base de datos<br/>PostgreSQL / PGlite)]
   S --> F[Archivos e imágenes<br/>sharp]
-  S -->|lectura y generación| IA[Modelos de IA<br/>Claude · Groq · OpenCode]
+  S -->|lectura y generación| IA[Modelos de IA<br/>OpenCode Go · Claude]
   S <-->|avisos y reparto| N[n8n<br/>workflows WF15 y WF16]
 ```
 
@@ -62,8 +62,7 @@ La IA hace tres tareas: **leer** una página del cuaderno, **organizar** el cont
 | Proveedor | Modelo | Dónde está el código |
 | --- | --- | --- |
 | **Anthropic (Claude)** | `claude-opus-5-5`, con salida en JSON según un esquema | `app/servidor/ia/claude.ts` y `app/servidor/juegos/claude.ts`. Usa el SDK oficial `@anthropic-ai/sdk`. |
-| **Groq** (modelos abiertos) | `qwen/qwen3.8-27b` para leer imágenes; `openai/gpt-oss-120b` para texto | `app/servidor/ia/groq.ts` (dirección y modelos). Usa el cliente común `app/servidor/ia/compatible.ts`, para servicios con API compatible con la de OpenAI. |
-| **OpenCode Go** (modelos GLM) | `glm-5.3` para texto; `glm-5.3-flash` para leer imágenes | `app/servidor/ia/opencode.ts`. Usa el mismo cliente común. Añadido sin probar todavía con una clave real. |
+| **OpenCode Go** (modelos GLM) | `glm-5.3` para texto; `glm-5.3-flash` para leer imágenes | `app/servidor/ia/opencode.ts`. Usa el mismo cliente común. Es el proveedor en uso; falta probarlo con una clave real. |
 | **Modo de demostración** | Ninguno: un cuaderno de ejemplo y juegos armados con reglas | `app/servidor/ia/simulada.ts` y `app/servidor/juegos/reglas.ts`. |
 
 Reglas que el código hace cumplir con la IA:
@@ -73,7 +72,7 @@ Reglas que el código hace cumplir con la IA:
 - Nada llega a los estudiantes sin que el docente lo apruebe. La aprobación queda ligada al contenido exacto que revisó.
 - La IA no tiene acceso al seguimiento de los estudiantes: ese se calcula con reglas.
 
-El proveedor se elige con la clave que haya en el entorno: `ANTHROPIC_API_KEY`, `OPENCODE_API_KEY` o `GROQ_API_KEY` (en ese orden si hay varias), o a mano con `WINAY_IA`; ver `app/README.md`.
+El proveedor se elige con la clave que haya en el entorno: `OPENCODE_API_KEY` (el que se usa) o `ANTHROPIC_API_KEY`; si están las dos, manda Claude salvo que se elija con `WINAY_IA`. Ver `app/README.md`.
 
 ### 5. Automatización con n8n
 
@@ -118,7 +117,7 @@ npm run web                 # interfaz en http://localhost:5191
 npm run pruebas             # pruebas automáticas
 ```
 
-Para usar la IA real, copia `.env.example` como `.env`, pon tu clave de Claude, de OpenCode o de Groq y arranca con `npm run servidor`.
+Para usar la IA real, copia `.env.example` como `.env`, pon tu clave de OpenCode Go y arranca con `npm run servidor`.
 
 ## Estructura de carpetas
 

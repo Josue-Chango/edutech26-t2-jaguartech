@@ -19,7 +19,6 @@ Este documento separa dos cosas: la IA que se usó para **construir** Wiñay y l
 Wiñay puede usar uno de dos proveedores de IA, con las mismas instrucciones y las mismas reglas:
 
 - **Claude** (modelo `claude-opus-5-5`, API de Anthropic).
-- **Modelos abiertos servidos por Groq**: `qwen/qwen3.8-27b` para leer las imágenes y `openai/gpt-oss-120b` para organizar el contenido y generar los juegos.
 - **Modelos GLM por OpenCode Go**: `glm-5.3-flash` para leer las imágenes y `glm-5.3` para el resto. Está programado, pero aún no se ha ejecutado con una clave real.
 
 Con cualquiera de los dos, la IA hace tres tareas:
@@ -35,12 +34,11 @@ Límites que el código impone a esa IA:
 - **No publica.** Nada llega a los estudiantes sin que el docente lo revise y lo apruebe; la aprobación queda ligada al contenido exacto que vio.
 - **No decide sobre personas.** El seguimiento de estudiantes y los avisos al psicólogo se calculan con reglas, sin IA.
 
-Las instrucciones que recibe la IA están en `app/servidor/ia/contratos.ts` y `app/servidor/juegos/claude.ts`; la conexión con Groq y con OpenCode usa un cliente común, `app/servidor/ia/compatible.ts` y `app/servidor/juegos/compatible.ts`; lo propio de cada uno está en `app/servidor/ia/groq.ts` y `app/servidor/ia/opencode.ts`.
+Las instrucciones que recibe la IA están en `app/servidor/ia/contratos.ts` y `app/servidor/juegos/claude.ts`; la conexión con OpenCode usa un cliente para servicios compatibles con OpenAI, `app/servidor/ia/compatible.ts` y `app/servidor/juegos/compatible.ts`; lo propio de OpenCode está en `app/servidor/ia/opencode.ts`.
 
 ## 3. Lo que hay que saber
 
-- **La IA real se ha ejecutado una vez, con Groq:** una página de prueba sobre el ciclo del agua (texto con tipografía que imita letra a mano, no un cuaderno fotografiado) se leyó en 12 segundos y de ella salió un juego en 60 segundos; de 6 desafíos pedidos, el validador del servidor dejó pasar 3 y descartó el resto. Falta probar con fotos de cuadernos reales escritos a mano, donde estos modelos pueden leer peor. Con Claude no se ha ejecutado.
-- **Plan gratuito de Groq:** admite unas 8 000 unidades de texto por minuto. Para caber, a Groq se le envía una versión resumida del esquema del juego; los juegos con muchos niveles o tipos de reto pueden no caber o tardar.
+- **Proveedor actual: OpenCode Go.** Antes se probó con Groq, que leía bien pero fallaba al generar juegos largos; se retiró. OpenCode Go está programado y falta probarlo con una clave real.
 - **Modo de demostración:** sin clave, la aplicación usa un cuaderno de fracciones de ejemplo y arma los juegos por reglas, sin IA.
-- **Privacidad.** Con la IA activada, las fotos del material del docente se envían al proveedor elegido (Anthropic, Groq u OpenCode). No se envían nombres, notas ni ningún dato de estudiantes.
-- **La clave** se lee de la variable de entorno `ANTHROPIC_API_KEY`, `OPENCODE_API_KEY` o `GROQ_API_KEY`; no está en el código ni llega al navegador.
+- **Privacidad.** Con la IA activada, las fotos del material del docente se envían al proveedor elegido (OpenCode o Anthropic). No se envían nombres, notas ni ningún dato de estudiantes.
+- **La clave** se lee de la variable de entorno `OPENCODE_API_KEY` (o `ANTHROPIC_API_KEY`); no está en el código ni llega al navegador.
