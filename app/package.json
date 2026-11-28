@@ -14,7 +14,9 @@
     "construir": "vite build",
     "revisar": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p web/tsconfig.json",
     "pruebas": "node --test \"pruebas/**/*.prueba.ts\"",
-    "construir:netlify": "node netlify/preparar.mjs && node netlify/empaquetar.mjs && vite build -c vite.netlify.config.ts"
+    "construir:netlify": "node netlify/preparar.mjs && node netlify/empaquetar.mjs && vite build -c vite.netlify.config.ts",
+    "construir:vercel": "node vercel/construir.mjs",
+    "construir:pages": "vite build -c vite.pages.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -25,6 +27,8 @@
     "@netlify/blobs": "^11.1.12",
     "@netlify/database": "^2.0.4",
     "@netlify/functions": "^6.1.2",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.12.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fastify": "^5.12.8",

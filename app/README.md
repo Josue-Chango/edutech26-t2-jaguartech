@@ -87,6 +87,21 @@ Variables en Netlify (Project configuration → Environment variables): `OPENCOD
 
 En `/demo.html` sigue la demostración sin cuenta, con datos inventados.
 
+## Publicada en Vercel
+
+La aplicación completa también está en https://winay-jade.vercel.app (proyecto `winay` de Vercel):
+
+| Pieza | En Vercel |
+| --- | --- |
+| Servidor | Una sola función (`vercel/funcion.ts`), hasta 5 minutos por petición |
+| Base de datos | PostgreSQL de Neon (`DATABASE_URL`) |
+| Fotos | Vercel Blob, privado (`BLOB_READ_WRITE_TOKEN`) |
+| Trabajos de IA | En la misma función, después de responder (`waitUntil`) |
+
+Para publicar de nuevo, dentro de `app/`: `npm run construir:vercel` y luego `npx vercel deploy --prebuilt --prod`. Variables del proyecto: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `WINAY_IA=opencode`, `WINAY_CUENTAS_INICIALES` y `OPENCODE_API_KEY` (la clave de la IA). Lo común con Netlify está en `nube/comun.ts`.
+
+La demostración sin servidor también se puede publicar en GitHub Pages con el flujo `.github/workflows/pages.yml` (se lanza a mano).
+
 ## Lo que aún es provisional
 
 - **No hay registro ni administración de cuentas.** Hay inicio de sesión (`servidor/cuentas.ts`), pero las únicas cuentas son las de demostración; falta crear cuentas reales, recuperar contraseñas y cerrar sesiones por inactividad.

@@ -10,3 +10,10 @@ netlify/functions/
 CUENTAS-NETLIFY.md
 netlify/.cuentas-iniciales.json
 netlify/.secretos-n8n.md
+.vercel/
+
+.vercel
+.env*
+dist-pages/
+
+.env*

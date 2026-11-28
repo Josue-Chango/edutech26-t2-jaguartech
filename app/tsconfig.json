@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": false
   },
-  "include": ["servidor/**/*.ts", "compartido/**/*.ts", "pruebas/**/*.ts", "netlify/**/*.ts", "netlify/**/*.mts"]
+  "include": ["servidor/**/*.ts", "compartido/**/*.ts", "pruebas/**/*.ts", "netlify/**/*.ts", "netlify/**/*.mts", "nube/**/*.ts", "vercel/**/*.ts"]
 }
