@@ -30,7 +30,8 @@ la interfaz no guarda ni lee ningún token. Toda ruta protegida responde 401 { c
 sin sesión, y 403 { codigo: 'sin_permiso' } con una sesión de otro rol.
 
   GET  /api/sesion                                   -> Sesion   (401 si no hay)
-  POST /api/sesion/entrar          { correo, clave } -> Sesion   (docente o psicólogo)
+  POST /api/sesion/entrar          { correo, clave, rol? } -> Sesion   (docente o psicólogo)
+         Con rol ('docente' | 'psicologo'), la cuenta debe ser de ese rol: si no, 403 rol_distinto (en detalles, el rol de la cuenta) y no se abre sesión.
          401 credenciales_invalidas (mismo mensaje si falla el correo o la clave); 429 demasiados_intentos.
   GET  /api/sesion/aula/:codigo                      -> { aula: { nombre }, estudiantes: { id, nombre }[] }
          Para que el estudiante se elija de la lista de su curso. 404 si el código no existe.

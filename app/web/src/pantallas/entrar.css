@@ -1,0 +1,61 @@
+/* Formulario de entrada: el texto no debe pisar los iconos, y la contraseña se puede mirar. */
+
+/* El icono de la izquierda ocupa 12 + 20 px: lo que se escribe empieza después. */
+.entrar-formulario .con-icono input {
+  padding-left: 44px;
+}
+
+/* A la derecha va el botón de mostrar la contraseña. */
+.entrar-formulario .con-icono input:has(+ .ver-clave) {
+  padding-right: 54px;
+}
+
+.ver-clave {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+
+/* El icono del botón no es el decorativo de la izquierda: se coloca solo. */
+.con-icono .ver-clave .icono {
+  position: static;
+  translate: none;
+  color: inherit;
+  pointer-events: none;
+}
+
+.ver-clave:hover {
+  background: var(--primario-suave);
+  color: var(--tinta);
+}
+
+.ver-clave:focus-visible {
+  outline: 3px solid var(--primario);
+  outline-offset: 1px;
+}
+
+/* Mientras la contraseña está a la vista, el ojo va tachado. */
+.ver-clave-activa {
+  color: var(--primario);
+}
+
+.ver-clave-activa::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+  rotate: -45deg;
+}

@@ -1305,13 +1305,24 @@ a.refuerzo-nombre {
   margin-block: 0;
 }
 
+/* Alto fijo: caben cuatro estudiantes y asoma el quinto; el resto se ve desplazando la lista, no la tarjeta. */
 .estudiantes-curso {
   display: grid;
+  align-content: start;
+  max-height: 288px;
   padding: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1.5px solid var(--linea);
   border-radius: var(--ek-radio-m);
   list-style: none;
+  scrollbar-color: var(--linea-fuerte) transparent;
+  scrollbar-width: thin;
+}
+
+/* Con las opciones de alguien abiertas, la lista gana alto para que quepan todos sus botones. */
+.estudiantes-curso-con-opciones {
+  max-height: min(460px, 78vh);
 }
 
 .estudiante-curso {
@@ -2374,8 +2385,13 @@ a.refuerzo-nombre {
 
 /* Gráfico de actividad */
 .grafico {
+  /* La tabla con el detalle es solo para lectores de pantalla (.oculto), pero una tabla no respeta el ancho
+     de 1px y ensanchaba la página en el celular: queda contenida aquí. */
+  position: relative;
+  overflow: hidden;
   display: grid;
   gap: 10px;
+  margin: 0;
 }
 
 .grafico svg {

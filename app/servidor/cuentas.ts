@@ -184,13 +184,13 @@ export function registrarCuentas(app: FastifyInstance, ctx: Contexto) {
   });
 
   app.post('/api/sesion/entrar', async (peticion, respuesta) => {
-    const { correo, clave } = (peticion.body ?? {}) as { correo?: unknown; clave?: unknown };
+    const { correo, clave, rol } = (peticion.body ?? {}) as { correo?: unknown; clave?: unknown; rol?: unknown };
     if (typeof correo !== 'string' || typeof clave !== 'string' || !correo.trim() || !clave) throw datosInvalidos('Escribe tu correo y tu contraseña.');
     const limpio = correo.trim().toLowerCase().slice(0, 200);
     const llave = `c:${limpio}:${peticion.ip}`;
     exigirSinBloqueo(llave);
     const [cuenta] = await ctx.bd.query(
-      "select c.usuario_id, c.clave_hash from winay_core.cuentas c join winay_core.usuarios u on u.id = c.usuario_id where c.correo = $1 and u.rol in ('docente', 'psicologo')",
+      "select c.usuario_id, c.clave_hash, u.rol from winay_core.cuentas c join winay_core.usuarios u on u.id = c.usuario_id where c.correo = $1 and u.rol in ('docente', 'psicologo')",
       [limpio],
     );
     if (!(await claveCorrecta(clave.slice(0, 200), cuenta?.clave_hash ?? (await HUELLA_VACIA))) || !cuenta) {
@@ -198,6 +198,13 @@ export function registrarCuentas(app: FastifyInstance, ctx: Contexto) {
       throw CREDENCIALES();
     }
     fallos.delete(llave);
+    // Cada cuenta entra por su puerta: con la contraseña correcta pero en el formulario del otro rol no se abre sesión,
+    // y se dice por dónde es (ya demostró que la cuenta es suya, así que no se revela nada a un extraño).
+    if ((rol === 'docente' || rol === 'psicologo') && cuenta.rol !== rol) {
+      throw new ErrorApi(403, 'rol_distinto', cuenta.rol === 'docente'
+        ? 'Esta cuenta es de docente. Entra por «Soy docente».'
+        : 'Esta cuenta es de psicólogo o psicóloga. Entra por «Soy psicólogo o psicóloga».', [cuenta.rol]);
+    }
     return abrirSesion(ctx, peticion, respuesta, cuenta.usuario_id);
   });
 

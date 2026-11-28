@@ -57,6 +57,8 @@ export function PantallaBienestar() {
   const [bandeja, setBandeja] = useState<BandejaPsicologo | null>(null);
   const [errorBandeja, setErrorBandeja] = useState<string | null>(null);
   const [cargandoBandeja, setCargandoBandeja] = useState(false);
+  /** Cuántas veces se ha leído la bandeja del servidor: la bandeja fija el orden de sus tarjetas en cada lectura. */
+  const [lecturaBandeja, setLecturaBandeja] = useState(0);
 
   const [estudiantes, setEstudiantes] = useState<EstudianteResumen[] | null>(null);
   const [errorEstudiantes, setErrorEstudiantes] = useState<string | null>(null);
@@ -114,6 +116,7 @@ export function PantallaBienestar() {
     setErrorBandeja(null);
     try {
       setBandeja(await api.obtenerBandeja());
+      setLecturaBandeja((veces) => veces + 1);
     } catch (fallo) {
       if (!api.esFaltaDeSesion(fallo)) setErrorBandeja(api.mensajeDeError(fallo));
     } finally {
@@ -144,7 +147,7 @@ export function PantallaBienestar() {
     if (conAcceso && enEstudiantes) void cargarEstudiantes();
   }, [conAcceso, enEstudiantes, cargarEstudiantes]);
 
-  // La solicitud cambiada se queda en su sitio: no salta de lugar mientras se está leyendo.
+  // La solicitud cambiada se queda en su sitio: no salta de lugar mientras se está leyendo (no cuenta como lectura).
   const reemplazar = useCallback((cambiada: SolicitudParaPsicologo) => {
     setBandeja((previa) =>
       previa ? { ...previa, solicitudes: previa.solicitudes.map((otra) => (otra.id === cambiada.id ? cambiada : otra)) } : previa,
@@ -278,6 +281,7 @@ export function PantallaBienestar() {
         {conAcceso && vista.tipo === 'avisos' && (
           <Bandeja
             bandeja={bandeja}
+            lectura={lecturaBandeja}
             cargando={cargandoBandeja}
             error={errorBandeja}
             destacado={vista.aviso}

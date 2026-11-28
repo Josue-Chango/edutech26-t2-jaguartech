@@ -162,6 +162,8 @@ export function TarjetaBloque(props: Props) {
           <div className="campo">
             <label htmlFor={idCampo}>{sinLeer ? 'Escribe lo que dice este fragmento' : 'Texto corregido'}</label>
             <textarea
+              spellCheck
+              lang="es"
               id={idCampo}
               rows={Math.min(10, Math.max(3, borrador.split('\n').length + 1))}
               value={borrador}

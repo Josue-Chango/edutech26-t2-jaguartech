@@ -88,6 +88,12 @@ export function preparar(peticion: Request): Promise<{ ctx: Contexto; app: Fasti
       if (mal_puesta) entorno.GROQ_API_KEY = mal_puesta;
       else delete entorno.GROQ_API_KEY;
     }
+    // Lo mismo con la clave de OpenCode (empieza por "oc_sk_").
+    if (!/^oc_sk_[A-Za-z0-9_-]{20,}$/.test(entorno.OPENCODE_API_KEY ?? '')) {
+      const mal_puesta = Object.keys(entorno).find((nombre) => /^oc_sk_[A-Za-z0-9_-]{20,}$/.test(nombre));
+      if (mal_puesta) entorno.OPENCODE_API_KEY = mal_puesta;
+      else delete entorno.OPENCODE_API_KEY;
+    }
     // El secreto con el que n8n llama a las rutas /internal. Si nadie configuró uno, se deriva del valor de
     // WINAY_CUENTAS_INICIALES, que también tiene quien administra el sitio (n8n/arrancar-local.mjs hace la misma cuenta).
     if (!entorno.WINAY_TOKEN_INTERNO && entorno.WINAY_CUENTAS_INICIALES) {

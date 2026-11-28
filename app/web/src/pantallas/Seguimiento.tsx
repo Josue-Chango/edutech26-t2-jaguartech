@@ -452,6 +452,8 @@ function Notas({ estudianteId, nombre, notas, onCambio }: PropsNotas) {
           <div className="campo">
             <label htmlFor={`${id}-texto`}>Nueva nota sobre {nombre}</label>
             <textarea
+              spellCheck
+              lang="es"
               id={`${id}-texto`}
               rows={4}
               maxLength={MAX_NOTA}

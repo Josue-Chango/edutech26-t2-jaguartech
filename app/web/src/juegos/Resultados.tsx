@@ -45,7 +45,10 @@ export function Resultados({ juegoId, juego, onVerDesafio }: Props) {
   return (
     <section className="hoja" aria-labelledby="resultados-titulo">
       <div className="hoja-cabecera">
-        <h2 id="resultados-titulo">Resultados</h2>
+        {/* Recibe el foco desde el botón "Ver resultados" del principio de la pantalla. */}
+        <h2 id="resultados-titulo" className="titulo-destino" tabIndex={-1}>
+          Resultados
+        </h2>
         <button type="button" className="boton" disabled={cargando} onClick={() => void cargar()}>
           {cargando ? 'Actualizando…' : 'Actualizar'}
         </button>

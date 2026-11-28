@@ -140,6 +140,9 @@ interface PropsTarjeta {
   onPin: (pin: PinVisible) => void;
 }
 
+/** Estudiantes que caben a la vez en la lista de un curso (el alto lo fija escuela.css). */
+const VISIBLES = 4;
+
 function TarjetaCurso({ curso, recien, onCambio, onEditar, onPin }: PropsTarjeta) {
   const id = useId();
   const [nombre, setNombre] = useState('');
@@ -149,10 +152,26 @@ function TarjetaCurso({ curso, recien, onCambio, onEditar, onPin }: PropsTarjeta
   const [ocupado, setOcupado] = useState<string | null>(null);
   const tarjeta = useRef<HTMLElement>(null);
   const campo = useRef<HTMLInputElement>(null);
+  const lista = useRef<HTMLUListElement>(null);
+  const cuantos = useRef(curso.estudiantes.length);
+  /** La lista tiene alto fijo: a partir de aquí se desplaza por dentro. */
+  const desplazable = curso.estudiantes.length > VISIBLES;
 
   useEffect(() => {
     if (recien) tarjeta.current?.scrollIntoView({ block: 'nearest' });
   }, [recien]);
+
+  // Quien se acaba de añadir queda al final de la lista: se lleva la lista hasta ahí para que se vea.
+  useEffect(() => {
+    const antes = cuantos.current;
+    cuantos.current = curso.estudiantes.length;
+    if (curso.estudiantes.length > antes && lista.current) lista.current.scrollTop = lista.current.scrollHeight;
+  }, [curso.estudiantes.length]);
+
+  // Al abrir las opciones de alguien, su fila entera (con los botones) queda dentro de lo que se ve.
+  useEffect(() => {
+    if (opciones) document.getElementById(`${id}-fila-${opciones}`)?.scrollIntoView({ block: 'nearest' });
+  }, [opciones, id]);
 
   async function anadir(evento: FormEvent) {
     evento.preventDefault();
@@ -239,11 +258,17 @@ function TarjetaCurso({ curso, recien, onCambio, onEditar, onPin }: PropsTarjeta
         {curso.estudiantes.length === 0 ? (
           <p className="panel-vacio">Este curso todavía no tiene estudiantes. Añade al primero aquí abajo.</p>
         ) : (
-          <ul className="estudiantes-curso">
+          <ul
+            ref={lista}
+            className={`estudiantes-curso${opciones ? ' estudiantes-curso-con-opciones' : ''}`}
+            aria-label={`Estudiantes de ${curso.nombre}`}
+            // Con el foco en la lista, las flechas la desplazan: así se llega al final también sin ratón.
+            tabIndex={desplazable ? 0 : undefined}
+          >
             {curso.estudiantes.map((estudiante) => {
               const abierto = opciones === estudiante.id;
               return (
-                <li key={estudiante.id} className={`estudiante-curso${abierto ? ' estudiante-curso-abierto' : ''}`}>
+                <li key={estudiante.id} id={`${id}-fila-${estudiante.id}`} className={`estudiante-curso${abierto ? ' estudiante-curso-abierto' : ''}`}>
                   <Iniciales nombre={estudiante.nombre} tamano={38} />
                   <span className="estudiante-curso-nombre">
                     {estudiante.nombre}

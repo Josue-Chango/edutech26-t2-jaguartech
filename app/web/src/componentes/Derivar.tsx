@@ -180,6 +180,8 @@ export function DialogoDerivar({ estudiante, onCerrar, onDerivado }: PropsDialog
           <div className="campo">
             <label htmlFor={`${id}-nota`}>Nota para el psicólogo (opcional)</label>
             <textarea
+              spellCheck
+              lang="es"
               id={`${id}-nota`}
               rows={4}
               maxLength={MAX_NOTA}

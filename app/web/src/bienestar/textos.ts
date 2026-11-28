@@ -2,6 +2,7 @@
 import type { SolicitudParaPsicologo } from '../../../compartido/api-bienestar.ts';
 import type { EstadoTareaEstudiante, EstudianteResumen, Seguimiento } from '../../../compartido/api-escuela.ts';
 import type { DominioConcepto } from '../../../compartido/api-juegos.ts';
+import { plural } from '../textos.ts';
 
 export type Alerta = EstudianteResumen['alerta'];
 
@@ -76,6 +77,24 @@ export function textoConfusion(confusion: string): string {
 
 export function estaAbierta(solicitud: Pick<SolicitudParaPsicologo, 'estado'>): boolean {
   return solicitud.estado !== 'cerrada';
+}
+
+type Origen = SolicitudParaPsicologo['origen'];
+
+/** De dónde viene un aviso, con las mismas palabras en la bandeja y en la ficha. */
+export function textoOrigen(origen: Origen, derivadaPor?: string | null): string {
+  if (origen === 'estudiante') return 'La pidió el estudiante';
+  return derivadaPor ? `Derivado por su docente, ${derivadaPor}` : 'Derivado por su docente';
+}
+
+/** Los avisos de un estudiante contados por origen: "2 avisos: 1 pedido por el estudiante, 1 derivado por su docente". */
+export function resumenDeOrigenes(avisos: readonly { origen: Origen }[]): string {
+  const deEstudiante = avisos.filter((aviso) => aviso.origen === 'estudiante').length;
+  const deDocente = avisos.length - deEstudiante;
+  const total = plural(avisos.length, 'aviso', 'avisos');
+  if (deDocente === 0) return `${total}, ${deEstudiante === 1 ? 'pedido' : 'pedidos'} por el estudiante`;
+  if (deEstudiante === 0) return `${total}, ${deDocente === 1 ? 'derivado' : 'derivados'} por su docente`;
+  return `${total}: ${plural(deEstudiante, 'pedido', 'pedidos')} por el estudiante, ${plural(deDocente, 'derivado', 'derivados')} por su docente`;
 }
 
 type AvisoDeFicha = Seguimiento['ayuda'][number];

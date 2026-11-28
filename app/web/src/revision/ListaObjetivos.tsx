@@ -95,6 +95,8 @@ export function ListaObjetivos({ objetivos, conceptos, editable, onGuardar }: Pr
       <div className="campo">
         <label htmlFor={`${id}-descripcion`}>Objetivo de aprendizaje</label>
         <textarea
+              spellCheck
+              lang="es"
           id={`${id}-descripcion`}
           rows={3}
           value={borrador.descripcion}

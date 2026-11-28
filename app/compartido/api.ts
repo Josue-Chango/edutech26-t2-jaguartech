@@ -279,8 +279,8 @@ export interface Extraccion {
 
 export interface Sesion {
   docente: { id: string; nombre: string };
-  /** claude o groq: lectura real con ese proveedor. simulada: modo de demostración. sin_configurar: falta la clave de la IA. */
-  ia: 'claude' | 'groq' | 'simulada' | 'sin_configurar';
+  /** claude, groq u opencode: lectura real con ese proveedor. simulada: modo de demostración. sin_configurar: falta la clave de la IA. */
+  ia: 'claude' | 'groq' | 'opencode' | 'simulada' | 'sin_configurar';
   limites: { max_paginas: number; max_bytes_por_pagina: number; tipos: string[] };
 }
 

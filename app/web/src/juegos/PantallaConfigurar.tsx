@@ -355,6 +355,7 @@ function Formulario({ material, extraccion, plantillas }: PropsFormulario) {
             ayuda="Puede quedar vacío."
             valor={guia}
             max={40}
+            corrector={false}
             disabled={enviando}
             onCambio={setGuia}
           />

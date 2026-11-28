@@ -11,7 +11,18 @@ import * as api from './api.ts';
 import { EtiquetaAlerta, Precision } from './Estudiantes.tsx';
 import { GraficoActividad } from './GraficoActividad.tsx';
 import { enlacesBienestar } from './navegacion.ts';
-import { EXPLICACION_ALERTA, TEXTO_DOMINIO, TEXTO_TAREA, buscarEnBandeja, estaAbierta, textoConfusion, textoNota, textoPrecision } from './textos.ts';
+import {
+  EXPLICACION_ALERTA,
+  TEXTO_DOMINIO,
+  TEXTO_TAREA,
+  buscarEnBandeja,
+  estaAbierta,
+  resumenDeOrigenes,
+  textoConfusion,
+  textoNota,
+  textoOrigen,
+  textoPrecision,
+} from './textos.ts';
 
 const MAX_NOTA = 4000;
 
@@ -54,7 +65,9 @@ export function Ficha({ id, solicitudes }: Props) {
     setSeguimiento((previo) => (previo ? { ...previo, notas: cambio(previo.notas) } : previo));
   }, []);
 
-  const avisoAbierto = seguimiento ? ((solicitudes ?? []).find((solicitud) => solicitud.estudiante.id === seguimiento.estudiante.id && estaAbierta(solicitud)) ?? null) : null;
+  // Puede haber más de uno a la vez: el que pidió el estudiante y el que derivó su docente.
+  const avisosAbiertos = seguimiento ? (solicitudes ?? []).filter((solicitud) => solicitud.estudiante.id === seguimiento.estudiante.id && estaAbierta(solicitud)) : [];
+  const avisoAbierto = avisosAbiertos[0] ?? null;
 
   return (
     <>
@@ -100,10 +113,17 @@ export function Ficha({ id, solicitudes }: Props) {
               {avisoAbierto && (
                 <li className="bn-llamada bn-llamada-aviso">
                   <Icono nombre="mensaje" tamano={18} />
-                  <span>
-                    <strong>Tiene un aviso abierto</strong> ({ESTADO_SOLICITUD[avisoAbierto.estado].toLowerCase()}), recibido {cuando(avisoAbierto.creada_en)}.{' '}
-                    <a href={enlacesBienestar.aviso(avisoAbierto.id)}>Verlo en la bandeja</a>
-                  </span>
+                  {avisosAbiertos.length > 1 ? (
+                    <span>
+                      <strong>Tiene más de un aviso abierto</strong> ({resumenDeOrigenes(avisosAbiertos)}).{' '}
+                      <a href={enlacesBienestar.aviso(avisoAbierto.id)}>Verlos en la bandeja</a>
+                    </span>
+                  ) : (
+                    <span>
+                      <strong>Tiene un aviso abierto</strong> ({ESTADO_SOLICITUD[avisoAbierto.estado].toLowerCase()}), recibido {cuando(avisoAbierto.creada_en)}.{' '}
+                      <a href={enlacesBienestar.aviso(avisoAbierto.id)}>Verlo en la bandeja</a>
+                    </span>
+                  )}
                 </li>
               )}
               {seguimiento.resumen.alerta !== 'ninguna' && (
@@ -323,7 +343,7 @@ function Tareas({ tareas }: { tareas: Seguimiento['tareas'] }) {
 function HistorialDeAvisos({ seguimiento, solicitudes }: { seguimiento: Seguimiento; solicitudes: SolicitudParaPsicologo[] | null }) {
   const avisos = [...seguimiento.ayuda].sort((a, b) => new Date(b.creada_en).getTime() - new Date(a.creada_en).getTime());
   return (
-    <Seccion titulo="Avisos de ayuda" nota={avisos.length > 0 ? plural(avisos.length, 'aviso', 'avisos') : undefined}>
+    <Seccion titulo="Avisos de ayuda" nota={avisos.length > 0 ? resumenDeOrigenes(avisos) : undefined}>
       {avisos.length === 0 ? (
         <p className="bn-sin-datos">Nunca ha pedido ayuda ni ha sido derivado por un docente.</p>
       ) : (
@@ -338,7 +358,10 @@ function HistorialDeAvisos({ seguimiento, solicitudes }: { seguimiento: Seguimie
                   <span className={`solicitud-estado solicitud-estado-${aviso.estado}`}>{ESTADO_SOLICITUD[aviso.estado]}</span>
                 </p>
                 <p className="bn-historial-motivo">{deEstudiante ? `"${TEXTO_MOTIVO[aviso.motivo]}"` : MOTIVO_PARA_DOCENTE[aviso.motivo]}</p>
-                <p className="bn-historial-origen">{deEstudiante ? 'Lo pidió el estudiante' : `Derivado por ${enBandeja?.derivada_por ?? 'su docente'}`}</p>
+                <p className="bn-historial-origen">
+                  <Icono nombre={deEstudiante ? 'persona' : 'pizarra'} tamano={16} />
+                  <span>{textoOrigen(aviso.origen, enBandeja?.derivada_por)}</span>
+                </p>
                 {enBandeja && (
                   <p>
                     <a className="bn-enlace-flecha" href={enlacesBienestar.aviso(enBandeja.id)}>

@@ -154,6 +154,8 @@ export function DialogoTarea({ tarea, cursos, cursoInicial, onCerrar, onGuardada
         <div className="campo">
           <label htmlFor={`${id}-instrucciones`}>Instrucciones</label>
           <textarea
+              spellCheck
+              lang="es"
             id={`${id}-instrucciones`}
             data-campo="instrucciones"
             rows={5}

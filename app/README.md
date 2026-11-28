@@ -61,7 +61,8 @@ La base de datos es PostgreSQL. En desarrollo corre embebida (PGlite) y ejecuta 
 | Variable | Para qué |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Clave de Claude. Nunca se guarda en el código ni llega al navegador |
-| `GROQ_API_KEY` | Clave de Groq, como alternativa a Claude. Si están las dos se usa Claude, salvo con `--ia=groq` |
+| `OPENCODE_API_KEY` | Clave de OpenCode Go (modelos GLM). Sin probar aún con una clave real |
+| `GROQ_API_KEY` | Clave de Groq. Si hay varias claves se usa Claude, luego OpenCode y luego Groq, salvo que se elija con `--ia=` o `WINAY_IA` |
 | `WINAY_GROQ_MODELO_VISION`, `WINAY_GROQ_MODELO_TEXTO` | Cambian los modelos de Groq que leen las páginas y que organizan y generan |
 | `WINAY_IA` | `simulada` fuerza el modo de demostración; `claude` usa un perfil guardado con `ant auth login` |
 | `WINAY_PUERTO_API` | Puerto del servidor (5190 por defecto) |

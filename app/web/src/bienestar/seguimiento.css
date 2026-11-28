@@ -262,6 +262,7 @@ a.bn-boton {
 }
 
 .bn-etiqueta-con_dificultad,
+.bn-etiqueta-pronto,
 .bn-etiqueta-tarea-atrasada {
   background: var(--rojo-suave);
   color: var(--rojo-fuerte);
@@ -738,10 +739,23 @@ a.bn-boton {
   gap: 4px 12px;
 }
 
-.bn-historial-fecha,
-.bn-historial-origen {
+.bn-historial-fecha {
   color: var(--tinta-suave);
   font-size: 0.875rem;
+}
+
+/* De dónde viene cada aviso: lo pidió el estudiante o lo derivó su docente. */
+.bn-historial-origen {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bn-historial-origen .icono {
+  margin-top: 3px;
 }
 
 .bn-historial-motivo {

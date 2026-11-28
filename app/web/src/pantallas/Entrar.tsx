@@ -9,6 +9,7 @@ import { Icono } from '../componentes/Iconos.tsx';
 import { Ficha, IlustracionCabecera } from '../componentes/Ilustraciones.tsx';
 import type { NombreDibujo, TonoFicha } from '../componentes/Ilustraciones.tsx';
 import { enlaces, useTitulo } from '../rutas.ts';
+import './entrar.css';
 
 type RolConCorreo = 'docente' | 'psicologo';
 
@@ -113,7 +114,7 @@ export function PantallaEntrar({ sinCuentas, onEntrar }: Props) {
               </p>
             </>
           ) : (
-            <FormularioEntrar key={rol} rol={rol} onVolver={() => setRol(null)} onEntrar={onEntrar} />
+            <FormularioEntrar key={rol} rol={rol} onVolver={() => setRol(null)} onCambiarRol={setRol} onEntrar={onEntrar} />
           )}
         </section>
       </main>
@@ -121,7 +122,15 @@ export function PantallaEntrar({ sinCuentas, onEntrar }: Props) {
   );
 }
 
-function FormularioEntrar({ rol, onVolver, onEntrar }: { rol: RolConCorreo; onVolver: () => void; onEntrar: (usuario: UsuarioSesion) => void }) {
+interface PropsFormulario {
+  rol: RolConCorreo;
+  onVolver: () => void;
+  /** La cuenta era del otro rol: se ofrece ir a su formulario. */
+  onCambiarRol: (rol: RolConCorreo) => void;
+  onEntrar: (usuario: UsuarioSesion) => void;
+}
+
+function FormularioEntrar({ rol, onVolver, onCambiarRol, onEntrar }: PropsFormulario) {
   const id = useId();
   const camino = CAMINOS[rol];
   const [correo, setCorreo] = useState('');
@@ -129,6 +138,9 @@ function FormularioEntrar({ rol, onVolver, onEntrar }: { rol: RolConCorreo; onVo
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [falta, setFalta] = useState<string | null>(null);
+  const [verClave, setVerClave] = useState(false);
+  /** El formulario correcto, cuando la cuenta resultó ser del otro rol. */
+  const [otroRol, setOtroRol] = useState<RolConCorreo | null>(null);
   const campoCorreo = useRef<HTMLInputElement>(null);
   const campoClave = useRef<HTMLInputElement>(null);
 
@@ -140,6 +152,7 @@ function FormularioEntrar({ rol, onVolver, onEntrar }: { rol: RolConCorreo; onVo
     evento.preventDefault();
     if (enviando) return;
     setError(null);
+    setOtroRol(null);
     if (!correo.trim()) {
       setFalta('Escribe tu correo.');
       campoCorreo.current?.focus();
@@ -153,8 +166,9 @@ function FormularioEntrar({ rol, onVolver, onEntrar }: { rol: RolConCorreo; onVo
     setFalta(null);
     setEnviando(true);
     try {
-      onEntrar(await api.entrar(correo.trim(), clave));
+      onEntrar(await api.entrar(correo.trim(), clave, rol));
     } catch (fallo) {
+      if (fallo instanceof api.FalloApi && fallo.codigo === 'rol_distinto') setOtroRol(rol === 'docente' ? 'psicologo' : 'docente');
       // 401 y 429 traen el mensaje del servidor, que no dice si falló el correo o la contraseña.
       setError(api.mensajeDeError(fallo));
       setClave('');
@@ -201,14 +215,26 @@ function FormularioEntrar({ rol, onVolver, onEntrar }: { rol: RolConCorreo; onVo
           <input
             ref={campoClave}
             id={`${id}-clave`}
-            type="password"
+            type={verClave ? 'text' : 'password'}
             name="clave"
             autoComplete="current-password"
+            autoCapitalize="none"
+            spellCheck={false}
             required
             value={clave}
             readOnly={enviando}
             onChange={(evento) => setClave(evento.target.value)}
           />
+          <button
+            type="button"
+            className={`ver-clave${verClave ? ' ver-clave-activa' : ''}`}
+            aria-pressed={verClave}
+            aria-label="Mostrar la contraseña"
+            title={verClave ? 'Ocultar la contraseña' : 'Mostrar la contraseña'}
+            onClick={() => setVerClave((ahora) => !ahora)}
+          >
+            <Icono nombre="ojo" tamano={22} />
+          </button>
         </div>
       </div>
 
@@ -220,6 +246,11 @@ function FormularioEntrar({ rol, onVolver, onEntrar }: { rol: RolConCorreo; onVo
       {error && (
         <Aviso titulo="No se pudo entrar">
           <p>{error}</p>
+          {otroRol && (
+            <button type="button" className="boton" onClick={() => onCambiarRol(otroRol)}>
+              Ir a «{CAMINOS[otroRol].titulo}»
+            </button>
+          )}
         </Aviso>
       )}
 

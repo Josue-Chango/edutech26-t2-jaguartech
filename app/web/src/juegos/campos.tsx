@@ -17,17 +17,22 @@ interface PropsTexto {
   disabled?: boolean;
   /** Para fórmulas y expresiones: letra de ancho fijo y sin corrector. */
   formula?: boolean;
+  /** false donde el corrector marcaría sin razón: unidades ("cm"), nombres propios. */
+  corrector?: boolean;
 }
 
-export function CampoTexto({ etiqueta, valor, onCambio, max, lineas, ayuda, disabled, formula }: PropsTexto) {
+export function CampoTexto({ etiqueta, valor, onCambio, max, lineas, ayuda, disabled, formula, corrector = true }: PropsTexto) {
   const id = useId();
+  // Lo que escribe el docente se revisa con el corrector del navegador, en español.
+  const revisar = corrector && !formula;
   const comunes = {
     id,
     value: valor,
     maxLength: max,
     disabled,
     className: formula ? 'campo-formula' : undefined,
-    spellCheck: formula ? false : undefined,
+    spellCheck: revisar,
+    lang: revisar ? 'es' : undefined,
     autoCapitalize: formula ? 'off' : undefined,
     'aria-describedby': ayuda ? `${id}-ayuda` : undefined,
   };

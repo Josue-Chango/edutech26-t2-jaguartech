@@ -532,6 +532,7 @@ function EntradaNumerica({ datos, onCambio, disabled }: Props<DatosEntradaNumeri
           ayuda='Por ejemplo "cm" o "kg".'
           valor={respuesta.unidad ?? ''}
           max={20}
+          corrector={false}
           disabled={disabled}
           onCambio={(unidad) => onCambio({ ...datos, respuesta: { ...respuesta, unidad: oVacio(unidad) } })}
         />
@@ -739,6 +740,7 @@ function Simulacion({ datos, onCambio, disabled }: Props<DatosSimulacion>) {
               etiqueta="Unidad (puede quedar vacía)"
               valor={parametro.unidad ?? ''}
               max={20}
+              corrector={false}
               disabled={disabled}
               onCambio={(unidad) => cambiar({ ...parametro, unidad: oVacio(unidad) })}
             />

@@ -87,6 +87,19 @@ describe('cuentas e inicio de sesión', () => {
     await entrar('sisa', '/api/sesion/entrar-estudiante', { codigo_aula: codigo, estudiante_id: sisa, pin: '1357' });
   });
 
+  test('cada cuenta entra por su formulario: la del psicólogo no abre sesión en el del docente, ni al revés', async () => {
+    const cruzada = await entrar('nadie', '/api/sesion/entrar', { correo: 'psicologia@winay.demo', clave: CLAVE_PSICOLOGA, rol: 'docente' });
+    assert.deepEqual([cruzada.statusCode, cruzada.json().error.codigo, cruzada.json().error.detalles], [403, 'rol_distinto', ['psicologo']]);
+    assert.equal(cruzada.headers['set-cookie'], undefined, 'no se abre sesión');
+    const alReves = await entrar('nadie', '/api/sesion/entrar', { correo: 'docente@winay.demo', clave: CLAVE_DOCENTE, rol: 'psicologo' });
+    assert.deepEqual([alReves.statusCode, alReves.json().error.codigo], [403, 'rol_distinto']);
+    // Con la contraseña equivocada no se dice de qué rol es la cuenta.
+    const sinClave = await entrar('nadie', '/api/sesion/entrar', { correo: 'psicologia@winay.demo', clave: 'no-es', rol: 'docente' });
+    assert.deepEqual([sinClave.statusCode, sinClave.json().error.codigo], [401, 'credenciales_invalidas']);
+    // Por su formulario, o sin indicar ninguno, entra con normalidad.
+    assert.equal((await entrar('nadie', '/api/sesion/entrar', { correo: 'psicologia@winay.demo', clave: CLAVE_PSICOLOGA, rol: 'psicologo' })).statusCode, 200);
+  });
+
   test('cada rol llega solo a su zona', async () => {
     const zonas: [string, string][] = [['docente', '/api/scan/resumen'], ['psicologa', '/api/bienestar/solicitudes'], ['amaru', `/api/aula/estudiantes/${amaru}/inicio`]];
     for (const [quien] of zonas) {

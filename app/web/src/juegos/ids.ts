@@ -2,6 +2,7 @@
 // aquí con el patrón de los que ya existen (de una a cuatro letras minúsculas y un número).
 import type { Desafio, Juego } from '../../../compartido/juego.ts';
 import type { ProblemaJuego } from '../../../compartido/api-juegos.ts';
+import { tieneTextoDeEjemplo } from './nuevoDesafio.ts';
 
 const PATRON = /^([a-z]{1,4})([0-9]{1,4})$/;
 
@@ -21,8 +22,9 @@ function reunir(valor: unknown, usados: Set<string>): void {
  */
 export type CrearId = (hermanos: readonly { id: string }[], defecto: string) => string;
 
-export function creadorDeIds(juego: Juego): CrearId {
-  const usados = new Set<string>();
+/** `reservados`: identificadores que ya no están en el juego pero tampoco deben volver a usarse (desafíos recién eliminados). */
+export function creadorDeIds(juego: Juego, reservados: Iterable<string> = []): CrearId {
+  const usados = new Set<string>(reservados);
   reunir(juego, usados);
 
   return (hermanos, defecto) => {
@@ -73,6 +75,8 @@ function faltasDe(desafio: Desafio): string[] {
   vacios(desafio.errores_comunes, cuenta);
   if (cuenta.contenidos > 0) faltas.push('hay fichas, cartas u opciones sin texto ni fórmula');
   if (cuenta.textos > 0) faltas.push('hay campos de texto vacíos');
+  // Un desafío añadido a mano nace con textos de ejemplo: no deben llegar a los estudiantes.
+  if (tieneTextoDeEjemplo(desafio)) faltas.push('quedan textos de ejemplo por cambiar (los que empiezan por «Escribe aquí»)');
 
   if (desafio.errores_comunes?.some((comun) => comun.confusion.replace(/_/g, '').length < 3)) {
     faltas.push('en los errores frecuentes, describe la confusión con al menos tres letras');

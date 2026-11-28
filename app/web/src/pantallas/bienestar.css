@@ -14,7 +14,8 @@
 
 .bienestar h1,
 .bienestar h2,
-.bienestar h3 {
+.bienestar h3,
+.bienestar h4 {
   font-family: var(--texto);
   font-weight: 800;
   letter-spacing: 0;
@@ -31,6 +32,7 @@
 }
 
 .bienestar h3,
+.bienestar h4,
 .bn-nota label {
   color: var(--tinta-suave);
   font-family: var(--texto);
@@ -170,6 +172,17 @@
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+/* Qué deja ver el filtro elegido. Sin filtro no dice nada y no ocupa sitio. */
+.bn-filtrado {
+  max-width: 68ch;
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.bn-filtrado:empty {
+  display: none;
 }
 
 .bn-vacio {
@@ -342,6 +355,119 @@
   display: none;
 }
 
+/* ------------------------------------------------------------------ historial de un estudiante */
+
+/* Una tarjeta por estudiante: dentro, cada aviso es un bloque con su estado y su nota. */
+.bn-estudiante,
+.bn-avisos,
+.bn-aviso {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bn-resumen-avisos {
+  font-weight: 700;
+}
+
+.bn-estudiante .bn-enlace-flecha {
+  min-height: 44px;
+}
+
+.bn-avisos {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.bn-aviso {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--bn-linea);
+  border-left: 3px solid var(--linea-fuerte);
+  border-radius: 6px;
+  background: var(--bn-fondo);
+}
+
+.bn-aviso > .aviso {
+  margin-block: 0;
+}
+
+.bn-aviso-nueva {
+  border-left-color: var(--azul);
+}
+
+.bn-aviso-pronto:not(.bn-aviso-cerrada) {
+  border-left-color: var(--rojo);
+}
+
+.bn-aviso .bn-mensaje-texto {
+  background: var(--superficie);
+}
+
+/* En la tarjeta de un estudiante sin avisos abiertos los fondos se invierten. */
+.bn-solicitud-cerrada .bn-aviso {
+  background: var(--superficie);
+}
+
+.bn-solicitud-cerrada .bn-aviso .bn-mensaje-texto {
+  background: var(--bn-fondo);
+}
+
+.bn-aviso-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+/* De dónde viene el aviso: es lo que distingue un bloque de otro. */
+.bienestar .bn-aviso-titulo {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  min-width: 0;
+  color: var(--tinta);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.bn-aviso-titulo .icono {
+  margin-top: 1px;
+}
+
+.bn-cerrados > summary {
+  gap: 10px;
+}
+
+.bn-cerrados > summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+}
+
+.bn-cerrados[open] > summary::before {
+  rotate: 45deg;
+}
+
+.bn-cerrados > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bn-cerrados > summary:hover {
+  text-decoration: underline;
+}
+
+.bn-cerrados[open] > summary {
+  margin-bottom: 6px;
+}
+
 @media (min-width: 620px) {
   .bn-datos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -355,6 +481,10 @@
 
   .bn-solicitud {
     padding: 20px 22px;
+  }
+
+  .bn-aviso {
+    padding: 14px 16px;
   }
 
   .bn-datos {

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { leerConfig } from '../servidor/config.ts';
-import { analizadorGroq, MODELOS_GROQ } from '../servidor/ia/groq.ts';
+import { analizadorCompatible } from '../servidor/ia/compatible.ts';
+import { MODELOS_GROQ, SERVICIO_GROQ } from '../servidor/ia/groq.ts';
 import { ErrorIA } from '../servidor/ia/tipos.ts';
 import { paginaDePrueba } from './ayudas.ts';
 
@@ -37,7 +38,7 @@ describe('Groq como proveedor de IA', () => {
 
   test('leer una página: envía la imagen y pide JSON con el esquema del contrato', async () => {
     const api = apiFalsa([bien(PAGINA)]);
-    const r = await analizadorGroq(catalogo, CLAVE, MODELOS_GROQ, api.pedir).leerPagina(await paginaDePrueba(), 3);
+    const r = await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, api.pedir).leerPagina(await paginaDePrueba(), 3);
     assert.deepEqual(r.resultado, PAGINA);
     assert.deepEqual([r.uso.modelo, r.uso.tokens_entrada, r.uso.tokens_salida], ['groq:modelo-x', 2500, 300]);
 
@@ -55,17 +56,17 @@ describe('Groq como proveedor de IA', () => {
 
   test('organizar el contenido usa el modelo de texto', async () => {
     const api = apiFalsa([bien({ idioma: 'es' })]);
-    await analizadorGroq(catalogo, CLAVE, MODELOS_GROQ, api.pedir).estructurar([], { titulo: 'Fracciones', materia: null, grado: null, unidad: null });
+    await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, api.pedir).estructurar([], { titulo: 'Fracciones', materia: null, grado: null, unidad: null });
     assert.equal(api.peticiones[0]!.cuerpo.model, MODELOS_GROQ.texto);
   });
 
   test('si el plan pide pausa (429), espera y reintenta; si el JSON llega roto, lo pide otra vez', async () => {
     const conPausa = apiFalsa([error(429, { 'retry-after': '0.01' }), bien(PAGINA)]);
-    assert.deepEqual((await analizadorGroq(catalogo, CLAVE, MODELOS_GROQ, conPausa.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
+    assert.deepEqual((await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, conPausa.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
     assert.equal(conPausa.peticiones.length, 2);
 
     const roto = apiFalsa([bien('{"bloques": [ sin cerrar'), bien(PAGINA)]);
-    assert.deepEqual((await analizadorGroq(catalogo, CLAVE, MODELOS_GROQ, roto.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
+    assert.deepEqual((await analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, roto.pedir).leerPagina(await paginaDePrueba(), 1)).resultado, PAGINA);
     assert.equal(roto.peticiones.length, 2);
   });
 
@@ -78,7 +79,7 @@ describe('Groq como proveedor de IA', () => {
     ];
     for (const [respuesta, esperado] of casos) {
       const api = apiFalsa([respuesta]);
-      await assert.rejects(analizadorGroq(catalogo, CLAVE, MODELOS_GROQ, api.pedir).leerPagina(await paginaDePrueba(), 1), (e: unknown) => {
+      await assert.rejects(analizadorCompatible(SERVICIO_GROQ, catalogo, CLAVE, MODELOS_GROQ, api.pedir).leerPagina(await paginaDePrueba(), 1), (e: unknown) => {
         assert.ok(e instanceof ErrorIA);
         assert.match(e.paraElDocente, esperado);
         assert.ok(!e.paraElDocente.includes('detalle interno'));

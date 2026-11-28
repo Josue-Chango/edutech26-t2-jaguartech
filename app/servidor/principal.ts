@@ -28,7 +28,8 @@ const modos = {
   claude: 'lectura real con Claude',
   simulada: 'MODO DE DEMOSTRACIÓN: no lee los materiales, devuelve un cuaderno de ejemplo',
   groq: 'modelos abiertos servidos por Groq (lectura y generación reales)',
-  sin_configurar: 'sin configurar: define ANTHROPIC_API_KEY o GROQ_API_KEY, o arranca con --ia=simulada',
+  opencode: 'modelos GLM por OpenCode (lectura y generación reales)',
+  sin_configurar: 'sin configurar: define ANTHROPIC_API_KEY, OPENCODE_API_KEY o GROQ_API_KEY, o arranca con --ia=simulada',
 };
 console.log(`Wiñay SCAN AI · servidor en http://localhost:${config.puerto}`);
 console.log(`  IA: ${modos[config.ia]}`);

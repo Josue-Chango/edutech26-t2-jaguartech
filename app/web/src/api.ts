@@ -384,8 +384,9 @@ export async function obtenerCuenta(): Promise<Cuenta> {
 }
 
 /** Docente o psicólogo. 401 y 429 llegan como FalloApi con el mensaje del servidor. */
-export async function entrar(correo: string, clave: string): Promise<UsuarioSesion> {
-  return (await pedir<SesionCuenta>('/entrar', conJson('POST', { correo, clave }), BASE_SESION)).usuario;
+/** `rol` es el formulario por el que se entra: el servidor rechaza una cuenta del otro rol. */
+export async function entrar(correo: string, clave: string, rol?: 'docente' | 'psicologo'): Promise<UsuarioSesion> {
+  return (await pedir<SesionCuenta>('/entrar', conJson('POST', { correo, clave, ...(rol ? { rol } : {}) }), BASE_SESION)).usuario;
 }
 
 export function salir(): Promise<void> {

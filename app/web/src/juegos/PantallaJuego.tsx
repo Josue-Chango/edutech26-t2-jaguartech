@@ -1,8 +1,9 @@
 // Pantalla de un juego: seguir su generación, editarlo, probarlo, aprobarlo y ver sus resultados.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NOMBRE_MATERIA } from '../../../compartido/api.ts';
+import type { Materia } from '../../../compartido/api.ts';
 import type { JuegoDetalle, ProblemaJuego } from '../../../compartido/api-juegos.ts';
-import type { Juego } from '../../../compartido/juego.ts';
+import type { Juego, MecanicaClave } from '../../../compartido/juego.ts';
 import * as api from '../api.ts';
 import type { ErrorVisible } from '../api.ts';
 import { Aviso } from '../componentes/Aviso.tsx';
@@ -10,7 +11,7 @@ import type { TonoAviso } from '../componentes/Aviso.tsx';
 import { BotonConfirmar } from '../componentes/BotonConfirmar.tsx';
 import { Icono } from '../componentes/Iconos.tsx';
 import { enlaces, irSinPreguntar, useGuardiaDeSalida, useTitulo } from '../rutas.ts';
-import { nombreGrado, plural, textoEstadoJuego, tonoEstadoJuego, traerALaVista } from '../textos.ts';
+import { nombreGrado, plural, prefiereMenosMovimiento, textoEstadoJuego, tonoEstadoJuego, traerALaVista } from '../textos.ts';
 import { Editor } from './Editor.tsx';
 import { lugarDelDesafio, revisarAntesDeGuardar } from './ids.ts';
 import { Prueba } from './Prueba.tsx';
@@ -22,6 +23,14 @@ interface PruebaAbierta {
   inicio?: { nivel: number; desafio_id: string };
   /** Se abrió sin cambios pendientes: si se juega entera, cuenta como probada. */
   cuenta: boolean;
+}
+
+/** Materias en las que es habitual escribir fracciones y fórmulas. */
+const MATERIAS_CON_FORMULAS: readonly Materia[] = ['matematicas', 'fisica', 'quimica'];
+
+/** El consejo sobre fórmulas solo se enseña si viene al caso: por la materia o porque el juego ya trae alguna. */
+function usaFormulas(materia: Materia, juego: Juego): boolean {
+  return MATERIAS_CON_FORMULAS.includes(materia) || JSON.stringify(juego.niveles).includes('"latex":');
 }
 
 export function PantallaJuego({ id }: { id: string }) {
@@ -44,8 +53,27 @@ export function PantallaJuego({ id }: { id: string }) {
   const [prueba, setPrueba] = useState<PruebaAbierta | null>(null);
   const [avisoPrueba, setAvisoPrueba] = useState<{ tono: TonoAviso; texto: string } | null>(null);
   const botonProbar = useRef<HTMLButtonElement>(null);
+  /** Mecánicas que admite el tipo de juego. null mientras no se sepa: el editor se arregla con las que el juego ya usa. */
+  const [mecanicas, setMecanicas] = useState<MecanicaClave[] | null>(null);
 
   useTitulo(detalle?.titulo.trim() || 'Juego');
+
+  const plantilla = detalle?.plantilla;
+  useEffect(() => {
+    if (!plantilla) return;
+    let vigente = true;
+    api
+      .listarPlantillas()
+      .then((lista) => {
+        if (vigente) setMecanicas(lista.find((candidata) => candidata.clave === plantilla)?.mecanicas ?? null);
+      })
+      .catch(() => {
+        if (vigente) setMecanicas(null);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [plantilla]);
 
   const recibir = useCallback((nuevo: JuegoDetalle) => {
     setDetalle(nuevo);
@@ -142,6 +170,14 @@ export function PantallaJuego({ id }: { id: string }) {
     setGuardado(false);
   }
 
+  /** Lleva a la sección de resultados, que queda al final de la página, y deja el foco en su título. */
+  function verResultados() {
+    const titulo = document.getElementById('resultados-titulo');
+    if (!titulo) return;
+    titulo.scrollIntoView({ block: 'start', behavior: prefiereMenosMovimiento() ? 'auto' : 'smooth' });
+    titulo.focus({ preventScroll: true });
+  }
+
   function descartar() {
     setBorrador(actual.contenido);
     setVersion((previa) => previa + 1);
@@ -227,6 +263,14 @@ export function PantallaJuego({ id }: { id: string }) {
           {textoEstadoJuego(actual)}
           {actual.estado === 'publicado' && actual.aulas_publicadas.length > 0 ? ` en ${actual.aulas_publicadas.map((aula) => aula.nombre).join(', ')}` : ''}
         </p>
+        {actual.estado === 'publicado' && borrador && (
+          <div className="acciones titulo-acciones">
+            <button type="button" className="boton" onClick={verResultados}>
+              <Icono nombre="grafico" />
+              Ver resultados
+            </button>
+          </div>
+        )}
       </header>
 
       {actual.simulado && (
@@ -332,14 +376,38 @@ export function PantallaJuego({ id }: { id: string }) {
           </section>
 
           <p className="entrada ed-entrada">
-            Revisa cada desafío y cambia lo que haga falta. Las fórmulas se escriben en LaTeX: por ejemplo, <code>\frac{'{1}{2}'}</code> es un medio.
+            Revisa cada desafío y cambia lo que haga falta. También puedes añadir desafíos tuyos o eliminar los que no te sirvan.
             {actual.estado !== 'en_revision' && ' Este juego ya está aprobado: si guardas cambios, vuelve a revisión.'}
           </p>
+
+          {usaFormulas(actual.materia, borrador) && (
+            <details className="consejo">
+              <summary>Consejo: ¿cómo escribo una fracción?</summary>
+              <div className="consejo-cuerpo">
+                <p>
+                  Solo hace falta en las casillas que se llaman «Fórmula». Ahí se escribe con unos códigos para que el estudiante vea la fracción bien dibujada, con su raya:
+                </p>
+                <ul className="consejo-ejemplos">
+                  <li>
+                    <span>Para mostrar un medio, escribe</span> <code>\frac{'{1}{2}'}</code>
+                  </li>
+                  <li>
+                    <span>Para mostrar 3 × 4, escribe</span> <code>3 \times 4</code>
+                  </li>
+                  <li>
+                    <span>Para mostrar una casilla vacía que hay que completar, escribe</span> <code>\square</code>
+                  </li>
+                </ul>
+                <p>Si no necesitas una fórmula, deja esa casilla vacía y usa la casilla «Texto».</p>
+              </div>
+            </details>
+          )}
 
           <Editor
             key={version}
             juego={borrador}
             fuente={actual.fuente}
+            mecanicas={mecanicas}
             disabled={bloqueado}
             abierto={abierto}
             onAbrir={abrir}

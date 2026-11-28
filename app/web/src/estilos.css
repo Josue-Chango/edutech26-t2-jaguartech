@@ -2618,6 +2618,90 @@ input[type='number'] {
   font-family: var(--mono);
 }
 
+/* Botones de la cabecera de la pantalla (ver resultados). */
+.titulo-acciones {
+  margin-top: 6px;
+}
+
+/* Título al que se llega con un botón: no queda pegado al borde de la pantalla. */
+.titulo-destino {
+  scroll-margin-top: 24px;
+}
+
+.revision-simulada .titulo-destino {
+  scroll-margin-top: 104px;
+}
+
+/* Consejo plegado: ayuda secundaria que se abre solo si hace falta. */
+.consejo {
+  max-width: 64ch;
+  margin-top: 8px;
+  border: 1.5px solid var(--linea);
+  border-radius: var(--ek-radio-s);
+  background: var(--fondo-suave);
+  color: var(--tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.consejo > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: inherit;
+  color: var(--primario-fuerte);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.consejo > summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 12px 0 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+}
+
+.consejo[open] > summary::before {
+  rotate: 45deg;
+}
+
+.consejo > summary::-webkit-details-marker {
+  display: none;
+}
+
+.consejo > summary:hover {
+  text-decoration: underline;
+}
+
+.consejo-cuerpo {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.consejo-ejemplos {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.consejo code {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
 .requisitos {
   display: grid;
   gap: 6px;
@@ -2935,6 +3019,46 @@ input[type='number'] {
   max-width: 68ch;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Añadir un desafío a mano, al final de cada nivel. */
+.anadir-desafio {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.anadir-desafio-panel {
+  min-width: 0;
+  padding: 14px 12px;
+  border: 1.5px dashed var(--ek-violeta-claro);
+  border-radius: var(--ek-radio-m);
+  background: var(--primario-suave);
+}
+
+.campo-con-ayuda {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.anadir-desafio-ojo {
+  color: var(--ocre);
+  font-weight: 700;
+}
+
+.anadir-desafio-panel .casilla > span {
+  min-width: 0;
+}
+
+/* Un fragmento largo del material se ve recortado a tres líneas: basta para reconocerlo. */
+.fragmento-texto {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 /* ------------------------------------------------------------------ prueba y salida */

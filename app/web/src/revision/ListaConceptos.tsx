@@ -271,6 +271,8 @@ function FormularioConcepto({ borrador, fuentes, guardando, onCambio, onGuardar,
       <div className="campo">
         <label htmlFor={`${id}-definicion`}>Definición (opcional)</label>
         <textarea
+              spellCheck
+              lang="es"
           id={`${id}-definicion`}
           rows={3}
           value={borrador.definicion}

@@ -1,7 +1,7 @@
 // Editor del juego: datos generales, niveles y desafíos. Trabaja sobre una copia; nada se envía hasta guardar.
-import { useMemo } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import type { JuegoDetalle } from '../../../compartido/api-juegos.ts';
-import type { Desafio, Juego, Nivel } from '../../../compartido/juego.ts';
+import type { Desafio, Juego, MecanicaClave, Nivel } from '../../../compartido/juego.ts';
 import { BotonConfirmar } from '../componentes/BotonConfirmar.tsx';
 import { Icono } from '../componentes/Iconos.tsx';
 import { NOMBRE_DIFICULTAD, NOMBRE_MECANICA, plural } from '../textos.ts';
@@ -9,12 +9,16 @@ import { CampoTexto, Lista, oVacio, Selector } from './campos.tsx';
 import { creadorDeIds } from './ids.ts';
 import type { CrearId } from './ids.ts';
 import { FormularioMecanica } from './mecanicas.tsx';
+import { COMO_ES_MECANICA, MAX_DESAFIOS_POR_NIVEL, MECANICAS_A_MANO, crearDesafio, tieneTextoDeEjemplo } from './nuevoDesafio.ts';
+import type { MecanicaAMano } from './nuevoDesafio.ts';
 
 type Fuente = JuegoDetalle['fuente'];
 
 interface Props {
   juego: Juego;
   fuente: Fuente;
+  /** Mecánicas que admite el tipo de juego. null si no se pudieron consultar: valen las que el juego ya usa. */
+  mecanicas: MecanicaClave[] | null;
   disabled: boolean;
   /** Desafío cuyo formulario está desplegado. */
   abierto: string | null;
@@ -25,8 +29,20 @@ interface Props {
 
 const DIFICULTADES = NOMBRE_DIFICULTAD.map((nombre, indice) => [indice + 1, nombre] as const);
 
-export function Editor({ juego, fuente, disabled, abierto, onAbrir, onCambio, onProbar }: Props) {
-  const crearId = useMemo(() => creadorDeIds(juego), [juego]);
+export function Editor({ juego, fuente, mecanicas, disabled, abierto, onAbrir, onCambio, onProbar }: Props) {
+  // Un desafío nuevo no reutiliza el identificador de otro eliminado mientras se edita: los resultados
+  // de los estudiantes se guardan por identificador.
+  const vistos = useRef(new Set<string>());
+  const crearId = useMemo(() => {
+    for (const nivel of juego.niveles) for (const desafio of nivel.desafios) vistos.current.add(desafio.id);
+    return creadorDeIds(juego, vistos.current);
+  }, [juego]);
+
+  // Solo se ofrecen las mecánicas del tipo de juego con las que se puede empezar un desafío en blanco.
+  const anadibles = useMemo(() => {
+    const admitidas = mecanicas ?? juego.niveles.flatMap((nivel) => nivel.desafios.map((desafio) => desafio.mecanica));
+    return MECANICAS_A_MANO.filter((mecanica) => admitidas.includes(mecanica));
+  }, [mecanicas, juego]);
 
   function cambiarNivel(indice: number, nivel: Nivel) {
     onCambio({ ...juego, niveles: juego.niveles.map((previo, otro) => (otro === indice ? nivel : previo)) });
@@ -75,6 +91,7 @@ export function Editor({ juego, fuente, disabled, abierto, onAbrir, onCambio, on
           nivel={nivel}
           juego={juego}
           fuente={fuente}
+          anadibles={anadibles}
           disabled={disabled}
           abierto={abierto}
           crearId={crearId}
@@ -91,6 +108,7 @@ interface PropsNivel {
   nivel: Nivel;
   juego: Juego;
   fuente: Fuente;
+  anadibles: readonly MecanicaAMano[];
   disabled: boolean;
   abierto: string | null;
   crearId: CrearId;
@@ -99,8 +117,15 @@ interface PropsNivel {
   onProbar: (desafioId: string) => void;
 }
 
-function SeccionNivel({ nivel, juego, fuente, disabled, abierto, crearId, onAbrir, onCambio, onProbar }: PropsNivel) {
+function SeccionNivel({ nivel, juego, fuente, anadibles, disabled, abierto, crearId, onAbrir, onCambio, onProbar }: PropsNivel) {
   const idTitulo = `ed-nivel-${nivel.numero}`;
+
+  /** El desafío nuevo va al final del nivel y se abre para completarlo. */
+  function anadir(desafio: Desafio) {
+    onCambio({ ...nivel, desafios: [...nivel.desafios, desafio] });
+    onAbrir(desafio.id);
+    requestAnimationFrame(() => document.getElementById(`desafio-${desafio.id}`)?.focus({ preventScroll: true }));
+  }
 
   function mover(desde: number, delta: -1 | 1) {
     const hasta = desde + delta;
@@ -148,7 +173,155 @@ function SeccionNivel({ nivel, juego, fuente, disabled, abierto, crearId, onAbri
           />
         ))}
       </ol>
+      <AnadirDesafio nivel={nivel} juego={juego} fuente={fuente} anadibles={anadibles} disabled={disabled} crearId={crearId} onAnadir={anadir} />
     </section>
+  );
+}
+
+// ------------------------------------------------------------------ añadir un desafío a mano
+
+interface PropsAnadir {
+  nivel: Nivel;
+  juego: Juego;
+  fuente: Fuente;
+  anadibles: readonly MecanicaAMano[];
+  disabled: boolean;
+  crearId: CrearId;
+  onAnadir: (desafio: Desafio) => void;
+}
+
+/** El docente elige el tipo de desafío y de qué parte de su material sale; el resto lo completa después. */
+function AnadirDesafio({ nivel, juego, fuente, anadibles, disabled, crearId, onAnadir }: PropsAnadir) {
+  const id = useId();
+  const [abierto, setAbierto] = useState(false);
+  const [mecanica, setMecanica] = useState<MecanicaAMano | null>(null);
+  const [objetivo, setObjetivo] = useState<string | null>(null);
+  const [bloques, setBloques] = useState<string[]>([]);
+  const [falta, setFalta] = useState(false);
+  const fragmentos = useRef<HTMLDivElement>(null);
+
+  // Sin tipos que ofrecer no hay nada que añadir (por ejemplo, un juego solo de simulaciones).
+  if (anadibles.length === 0) return null;
+
+  const lleno = nivel.desafios.length >= MAX_DESAFIOS_POR_NIVEL;
+  const sinMaterial = fuente.bloques.length === 0;
+  const elegida = mecanica !== null && anadibles.includes(mecanica) ? mecanica : anadibles[0];
+  const objetivos = nivel.objetivo_ids.map((objetivoId) => {
+    const descripcion = [...juego.objetivos, ...fuente.objetivos].find((candidato) => candidato.id === objetivoId)?.descripcion;
+    return [objetivoId, descripcion ?? 'Objetivo del nivel'] as const;
+  });
+  const objetivoElegido = objetivo !== null && nivel.objetivo_ids.includes(objetivo) ? objetivo : (nivel.objetivo_ids[0] ?? nivel.desafios[0]?.objetivo_id);
+  const sinElegir = bloques.length === 0;
+
+  // El servidor no deja aprobar un juego en el que más de 1 de cada 4 desafíos es de elegir una opción.
+  const todos = juego.niveles.flatMap((otro) => otro.desafios);
+  const demasiadaSeleccion = elegida === 'seleccion' && (todos.filter((desafio) => desafio.mecanica === 'seleccion').length + 1) * 4 > todos.length + 1;
+
+  function cerrar() {
+    setAbierto(false);
+    setBloques([]);
+    setFalta(false);
+  }
+
+  function anadir() {
+    if (sinElegir || objetivoElegido === undefined) {
+      setFalta(true);
+      fragmentos.current?.querySelector('input')?.focus();
+      return;
+    }
+    // Los fragmentos se guardan en el orden del material, no en el que se marcaron.
+    const enOrden = fuente.bloques.filter((bloque) => bloques.includes(bloque.id)).map((bloque) => bloque.id);
+    onAnadir(crearDesafio({ mecanica: elegida, objetivoId: objetivoElegido, bloques: enOrden, nivel, juego, fuente, crearId }));
+    cerrar();
+  }
+
+  return (
+    <div className="anadir-desafio">
+      <div className="acciones">
+        <button
+          type="button"
+          className="boton"
+          disabled={disabled || lleno || sinMaterial}
+          aria-expanded={abierto}
+          aria-controls={`${id}-panel`}
+          onClick={() => (abierto ? cerrar() : setAbierto(true))}
+        >
+          <Icono nombre="mas" />
+          Añadir desafío<span className="oculto"> al nivel {nivel.numero}</span>
+        </button>
+        {lleno && <span className="ayuda">Un nivel admite como máximo {MAX_DESAFIOS_POR_NIVEL} desafíos.</span>}
+        {!lleno && sinMaterial && <span className="ayuda">Tu material no tiene fragmentos legibles de los que pueda salir un desafío nuevo.</span>}
+      </div>
+
+      {abierto && !lleno && !sinMaterial && (
+        <section id={`${id}-panel`} className="anadir-desafio-panel formulario" aria-labelledby={`${id}-titulo`}>
+          <h3 id={`${id}-titulo`}>Nuevo desafío para el nivel {nivel.numero}</h3>
+
+          <div className="campo-con-ayuda">
+            <Selector
+              etiqueta="Tipo de desafío"
+              valor={elegida}
+              opciones={anadibles.map((clave) => [clave, NOMBRE_MECANICA[clave]] as const)}
+              disabled={disabled}
+              onCambio={setMecanica}
+            />
+            <p className="ayuda">{COMO_ES_MECANICA[elegida]}</p>
+            {demasiadaSeleccion && (
+              <p className="ayuda anadir-desafio-ojo">
+                Con este habría demasiados desafíos de elegir una opción (más de 1 de cada 4) y el juego no se podría aprobar. Mejor elige otro tipo.
+              </p>
+            )}
+          </div>
+
+          {objetivos.length > 1 && objetivoElegido !== undefined && (
+            <Selector etiqueta="Objetivo que trabaja" valor={objetivoElegido} opciones={objetivos} disabled={disabled} onCambio={setObjetivo} />
+          )}
+
+          <fieldset className="grupo-casillas" aria-describedby={`${id}-fragmentos-ayuda`}>
+            <legend>De qué parte de tu material sale</legend>
+            <p id={`${id}-fragmentos-ayuda`} className="ayuda">
+              Marca al menos un fragmento: todo desafío tiene que apoyarse en lo que dice tu material.
+            </p>
+            <div ref={fragmentos} className="casillas-lista">
+              {fuente.bloques.map((bloque) => (
+                <label key={bloque.id} className="casilla casilla-compacta">
+                  <input
+                    type="checkbox"
+                    checked={bloques.includes(bloque.id)}
+                    disabled={disabled}
+                    onChange={(evento) => setBloques((previos) => (evento.target.checked ? [...previos, bloque.id] : previos.filter((otro) => otro !== bloque.id)))}
+                  />
+                  <span>
+                    <span className="casilla-detalle">Página {bloque.pagina}</span>
+                    <span className="casilla-titulo fragmento-texto">{bloque.texto.trim() || 'Fragmento sin texto (una imagen o una figura)'}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {falta && sinElegir ? (
+              <p className="campo-error" role="alert">
+                Marca al menos un fragmento de tu material para poder añadir el desafío.
+              </p>
+            ) : (
+              <p className="ayuda" role="status">
+                {sinElegir ? 'Todavía no has marcado ninguno.' : `${plural(bloques.length, 'fragmento marcado', 'fragmentos marcados')}.`}
+              </p>
+            )}
+          </fieldset>
+
+          <div className="acciones">
+            <button type="button" className="boton boton-principal" disabled={disabled} onClick={anadir}>
+              <Icono nombre="mas" />
+              Añadir al nivel {nivel.numero}
+            </button>
+            <button type="button" className="boton" onClick={cerrar}>
+              Cancelar
+            </button>
+          </div>
+          <p className="ayuda">El desafío se añade al final del nivel con textos de ejemplo. Cámbialos por los tuyos antes de guardar.</p>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -174,6 +347,8 @@ function TarjetaDesafio({ desafio, numero, total, nivel, juego, fuente, disabled
   const conObservaciones = estado === 'con_observaciones';
   const invalido = estado === 'invalido';
   const observaciones = desafio.validacion?.observaciones ?? [];
+  /** Añadido a mano y todavía con los textos de ejemplo. */
+  const porCompletar = tieneTextoDeEjemplo(desafio);
   const nombre = `desafío ${numero} del nivel ${nivel}`;
   const idPanel = `desafio-${desafio.id}-panel`;
 
@@ -191,6 +366,7 @@ function TarjetaDesafio({ desafio, numero, total, nivel, juego, fuente, disabled
         {conObservaciones && <span className="etiqueta etiqueta-dudoso">Con observaciones</span>}
         {invalido && <span className="etiqueta etiqueta-ilegible">No válido</span>}
         {estado === 'corregido_por_docente' && <span className="etiqueta etiqueta-corregido">Revisado por ti</span>}
+        {porCompletar && <span className="etiqueta etiqueta-dudoso">Nuevo: cambia los textos de ejemplo</span>}
       </div>
       <p className="desafio-instruccion">{desafio.instruccion.trim() || 'Sin instrucción todavía.'}</p>
 
