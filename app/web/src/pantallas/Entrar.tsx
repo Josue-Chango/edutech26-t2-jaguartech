@@ -34,11 +34,13 @@ interface Props {
   /** El servidor todavía no tiene inicio de sesión: se avisa y se deja pasar al panel. */
   sinCuentas: boolean;
   onEntrar: (usuario: UsuarioSesion) => void;
+  /** Rol preseleccionado desde la ruta (#/entrar?rol=docente): abre su formulario directamente. */
+  rolInicial?: RolConCorreo | null;
 }
 
-export function PantallaEntrar({ sinCuentas, onEntrar }: Props) {
+export function PantallaEntrar({ sinCuentas, onEntrar, rolInicial = null }: Props) {
   useTitulo('Entrar');
-  const [rol, setRol] = useState<RolConCorreo | null>(null);
+  const [rol, setRol] = useState<RolConCorreo | null>(rolInicial);
   const panel = useRef<HTMLElement>(null);
   const primeraVez = useRef(true);
 

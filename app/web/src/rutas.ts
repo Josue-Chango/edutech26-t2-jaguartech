@@ -17,8 +17,8 @@ export type Ruta =
   | { pantalla: 'estudiante'; resto: string }
   /** Bandeja del psicólogo del colegio (modo de demostración, sin cuentas). */
   | { pantalla: 'bienestar' }
-  /** Portada con los tres caminos: docente, psicólogo y estudiante. */
-  | { pantalla: 'entrar' }
+  /** Portada con los tres caminos: docente, psicólogo y estudiante. `rol` trae preseleccionado el formulario. */
+  | { pantalla: 'entrar'; rol: 'docente' | 'psicologo' | null }
   | { pantalla: 'perfil' }
   | { pantalla: 'cursos' }
   | { pantalla: 'tareas'; curso: string | null }
@@ -65,7 +65,10 @@ export function leerRuta(hash: string): Ruta {
     if (partes.length === 3 && partes[2] === 'juego-nuevo') return { pantalla: 'juego_nuevo', id: partes[1] };
   }
   if (partes.length === 2 && partes[0] === 'juego') return { pantalla: 'juego', id: partes[1] };
-  if (partes.length === 1 && partes[0] === 'entrar') return { pantalla: 'entrar' };
+  if (partes.length === 1 && partes[0] === 'entrar') {
+    const rol = new URLSearchParams(consulta).get('rol');
+    return { pantalla: 'entrar', rol: rol === 'docente' || rol === 'psicologo' ? rol : null };
+  }
   if (partes.length === 1 && partes[0] === 'perfil') return { pantalla: 'perfil' };
   if (partes.length === 1 && partes[0] === 'cursos') return { pantalla: 'cursos' };
   if (partes.length === 1 && partes[0] === 'tareas') {

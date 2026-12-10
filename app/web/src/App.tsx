@@ -222,7 +222,7 @@ export function App() {
     );
   }
 
-  if (ruta.pantalla === 'entrar') return <PantallaEntrar sinCuentas={cuenta.tipo === 'sin_cuentas'} onEntrar={alEntrar} />;
+  if (ruta.pantalla === 'entrar') return <PantallaEntrar sinCuentas={cuenta.tipo === 'sin_cuentas'} onEntrar={alEntrar} rolInicial={ruta.rol} />;
   // La bandeja del psicólogo también es otra aplicación: cabecera propia y sobria, sin las pestañas del docente.
   if (ruta.pantalla === 'bienestar') return <PantallaBienestar />;
 

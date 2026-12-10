@@ -389,7 +389,7 @@ export function Entrar({ aviso, alEntrar }: { aviso?: string | null; alEntrar: (
       )}
 
       <p className="es-pie">
-        <a href="#/">Soy docente</a>
+        <a href="#/entrar?rol=docente">Soy docente</a>
       </p>
     </main>
   );
