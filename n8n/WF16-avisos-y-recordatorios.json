@@ -1,0 +1,215 @@
+{
+  "name": "WF16 — Avisos y recordatorios (local)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WF16 — Avisos y recordatorios (n8n local)\nVersión para desarrollo en este equipo. Las URLs y los secretos vienen del .env.\n\n- Al momento: un estudiante pide ayuda → aviso al psicólogo.\n- Cada hora: avisos de ayuda no repartidos o sin abrir, y tareas que vencen en menos de un día.\n- Lunes 7:00 (hora de Ecuador): resumen de la semana para cada docente.\n\nArrancar con:  node n8n/arrancar-local.mjs",
+        "height": 270,
+        "width": 860,
+        "color": 5
+      },
+      "id": "nota-local-01",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-80, -300]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "winay/avisos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "webhook-01",
+      "name": "Evento de Wiñay",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "e1f8ea38-623b-547e-a328-5351b6ec4f29",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cred-site-to-n8n",
+          "name": "Wiñay → n8n (secreto del sitio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const PERMITIDOS = ['ayuda_nueva', 'ayuda_sin_atender', 'tareas_por_vencer', 'resumen_semanal'];\nconst cuerpo = $input.first().json.body || {};\nif (!PERMITIDOS.includes(cuerpo.que)) {\n  throw new Error('Evento desconocido.');\n}\nreturn [{ json: { que: cuerpo.que, solicitud_id: cuerpo.solicitud_id || '' } }];"
+      },
+      "id": "leer-evento-01",
+      "name": "Leer evento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 1 }]
+        }
+      },
+      "id": "cada-hora-01",
+      "name": "Cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [{ "id": "set-ayuda-nueva", "name": "que", "value": "ayuda_nueva", "type": "string" }]
+        },
+        "options": {}
+      },
+      "id": "ayuda-sin-repartir-01",
+      "name": "Ayuda sin repartir",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 120]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [{ "id": "set-ayuda-sin-atender", "name": "que", "value": "ayuda_sin_atender", "type": "string" }]
+        },
+        "options": {}
+      },
+      "id": "ayuda-sin-atender-01",
+      "name": "Ayuda sin atender",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [{ "id": "set-tareas-por-vencer", "name": "que", "value": "tareas_por_vencer", "type": "string" }]
+        },
+        "options": {}
+      },
+      "id": "tareas-por-vencer-01",
+      "name": "Tareas por vencer",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1, "triggerAtDay": [1], "triggerAtHour": 7 }]
+        }
+      },
+      "id": "lunes-7-01",
+      "name": "Lunes a las 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 480]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [{ "id": "set-resumen", "name": "que", "value": "resumen_semanal", "type": "string" }]
+        },
+        "options": {}
+      },
+      "id": "resumen-semanal-01",
+      "name": "Resumen semanal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 480]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.WINAY_API_URL }}/internal/avisos/pendientes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-winay-token", "value": "={{ $env.WINAY_TOKEN_INTERNO }}" }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "que", "value": "={{ $json.que }}" },
+            { "name": "solicitud_id", "value": "={{ $json.solicitud_id || '' }}" }
+          ]
+        },
+        "options": { "timeout": 30000 }
+      },
+      "id": "pedir-avisos-01",
+      "name": "Pedir avisos pendientes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "avisos",
+        "options": {}
+      },
+      "id": "split-01",
+      "name": "Un aviso por persona",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [760, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WINAY_API_URL }}/internal/notificaciones",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-winay-token", "value": "={{ $env.WINAY_TOKEN_INTERNO }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ para: $json.para, tipo: $json.tipo, clave: $json.clave, datos: $json.datos }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "guardar-aviso-01",
+      "name": "Guardar aviso en la campana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Evento de Wiñay": { "main": [[{ "node": "Leer evento", "type": "main", "index": 0 }]] },
+    "Leer evento": { "main": [[{ "node": "Pedir avisos pendientes", "type": "main", "index": 0 }]] },
+    "Cada hora": { "main": [[
+      { "node": "Ayuda sin repartir", "type": "main", "index": 0 },
+      { "node": "Ayuda sin atender", "type": "main", "index": 0 },
+      { "node": "Tareas por vencer", "type": "main", "index": 0 }
+    ]] },
+    "Ayuda sin repartir": { "main": [[{ "node": "Pedir avisos pendientes", "type": "main", "index": 0 }]] },
+    "Ayuda sin atender": { "main": [[{ "node": "Pedir avisos pendientes", "type": "main", "index": 0 }]] },
+    "Tareas por vencer": { "main": [[{ "node": "Pedir avisos pendientes", "type": "main", "index": 0 }]] },
+    "Lunes a las 7": { "main": [[{ "node": "Resumen semanal", "type": "main", "index": 0 }]] },
+    "Resumen semanal": { "main": [[{ "node": "Pedir avisos pendientes", "type": "main", "index": 0 }]] },
+    "Pedir avisos pendientes": { "main": [[{ "node": "Un aviso por persona", "type": "main", "index": 0 }]] },
+    "Un aviso por persona": { "main": [[{ "node": "Guardar aviso en la campana", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Guayaquil",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}
